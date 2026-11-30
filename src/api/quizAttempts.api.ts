@@ -5,12 +5,19 @@ import type {
   QuizAttemptAnswer,
   QuizAttemptSummary,
   QuizResultData,
+  QuizAttemptHistoryData,
+  QuizAttemptHistoryParams,
 } from "@/types";
 import { apiConnector } from "./apiConnector";
 import { quizAttemptEndpoints } from "./apis";
 
-const { START_ATTEMPT_API, SAVE_ANSWER_API, SUBMIT_ATTEMPT_API, RESULT_API } =
-  quizAttemptEndpoints;
+const {
+  START_ATTEMPT_API,
+  SAVE_ANSWER_API,
+  SUBMIT_ATTEMPT_API,
+  RESULT_API,
+  MY_ATTEMPTS_API,
+} = quizAttemptEndpoints;
 
 /** Cache key the instructions screen fills and the attempt screen reads. */
 export const quizAttemptQueryKey = (attemptId: string) =>
@@ -56,6 +63,18 @@ export const getQuizResult = async (
   const { data } = await apiConnector({
     method: "GET",
     url: RESULT_API(attemptId),
+  });
+  return data;
+};
+
+/** The student's attempts across all quizzes, newest first. */
+export const getMyAttempts = async (
+  params: QuizAttemptHistoryParams = {},
+): Promise<ApiResponse<QuizAttemptHistoryData>> => {
+  const { data } = await apiConnector({
+    method: "GET",
+    url: MY_ATTEMPTS_API,
+    params: { ...params },
   });
   return data;
 };

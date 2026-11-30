@@ -1,3 +1,6 @@
+import type { Pagination } from "./api.types";
+import type { QuizType } from "./quiz.types";
+
 // Mirrors neet-backend src/modules/quiz/quiz-attempt.service.ts
 
 export const QUIZ_ANSWER_STATUS = {
@@ -14,10 +17,7 @@ export type QuizAnswerStatus =
 export type QuizPaletteStatus = QuizAnswerStatus | "NOT_VISITED";
 
 export type QuizAttemptStatus =
-  | "IN_PROGRESS"
-  | "SUBMITTED"
-  | "AUTO_SUBMITTED"
-  | "EXPIRED";
+  "IN_PROGRESS" | "SUBMITTED" | "AUTO_SUBMITTED" | "EXPIRED";
 
 export interface QuizPlayOption {
   id: string;
@@ -115,4 +115,24 @@ export interface QuizResultQuestion {
 export interface QuizResultData {
   result: QuizAttemptSummary;
   questions: QuizResultQuestion[];
+}
+
+/** GET /quizzes/attempts — one row of the student's attempt history */
+export interface QuizAttemptHistoryItem extends QuizAttemptSummary {
+  quiz: QuizAttemptQuizInfo & { type: QuizType };
+  setNumber: number | null;
+  round: number | null;
+  expiresAt: string;
+}
+
+export interface QuizAttemptHistoryData {
+  attempts: QuizAttemptHistoryItem[];
+  pagination: Pagination;
+}
+
+export interface QuizAttemptHistoryParams {
+  page?: number;
+  limit?: number;
+  status?: QuizAttemptStatus;
+  type?: QuizType;
 }

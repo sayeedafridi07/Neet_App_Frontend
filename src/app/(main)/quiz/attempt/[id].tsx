@@ -241,7 +241,10 @@ const QuizAttemptScreen = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+    <SafeAreaView
+      style={styles.container}
+      edges={["top", "left", "right", "bottom"]}
+    >
       <AppTopBar
         title={title}
         onBackPress={confirmExit}
@@ -302,12 +305,7 @@ const QuizAttemptScreen = () => {
         />
       </ScrollView>
 
-      <View
-        style={[
-          styles.footer,
-          { paddingBottom: Math.max(insets.bottom, Spacing.md) },
-        ]}
-      >
+      <View style={styles.footer}>
         <AppButton
           variant="outline"
           disabled={currentIndex === 0}
@@ -321,7 +319,7 @@ const QuizAttemptScreen = () => {
           style={styles.paletteBtn}
           accessibilityLabel="Open question palette"
         >
-          <AppIcon name="LayoutGrid" size={24} color={colors.primary} />
+          <AppIcon name="LayoutGrid" size={24} color={colors.onPrimary} />
         </Pressable>
         {isLast ? (
           <AppButton
@@ -459,7 +457,7 @@ const createStyles = (colors: Colors) =>
     paletteBtn: {
       padding: Spacing.sm,
       borderRadius: Radius.md,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.primary,
     },
   });
 

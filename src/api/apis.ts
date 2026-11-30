@@ -44,6 +44,7 @@ export const quizAttemptEndpoints = {
     `${BASE_URL}/quizzes/attempts/${encodeURIComponent(attemptId)}/answers`,
   SUBMIT_ATTEMPT_API: (attemptId: string) =>
     `${BASE_URL}/quizzes/attempts/${encodeURIComponent(attemptId)}/submit`,
+  MY_ATTEMPTS_API: `${BASE_URL}/quizzes/attempts`,
   RESULT_API: (attemptId: string) =>
     `${BASE_URL}/quizzes/attempts/${encodeURIComponent(attemptId)}/result`,
 };
