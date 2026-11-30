@@ -1,5 +1,5 @@
-import axios, { isAxiosError } from "axios";
 import type { AxiosRequestConfig, Method } from "axios";
+import axios, { isAxiosError } from "axios";
 
 import { useAuthStore } from "@/store/authStore";
 
