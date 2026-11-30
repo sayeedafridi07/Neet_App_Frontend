@@ -7,7 +7,6 @@ import { registerSchema } from "@/schema/auth.schema";
 import { useAuthStore } from "@/store/authStore";
 import { Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import { showToast } from "@/utils/toast";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
@@ -44,17 +43,6 @@ const CompleteProfile = () => {
 
     onSuccess: (response) => {
       setUser(response.data);
-    },
-
-    onError: (error) => {
-      console.log("REGISTER Error:", error);
-      showToast({
-        type: "error",
-        title: "Error",
-        message:
-          error?.data?.message ??
-          "Error occurred while registering. Please try again.",
-      });
     },
   });
 
@@ -97,7 +85,7 @@ const CompleteProfile = () => {
               Complete Your Profile
             </AppText>
             <AppText style={styles.title}>
-              Let's personalize your learning experience.
+              Let&apos;s personalize your learning experience.
             </AppText>
           </View>
 

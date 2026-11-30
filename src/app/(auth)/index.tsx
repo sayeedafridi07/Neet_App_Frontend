@@ -22,7 +22,6 @@ const SendOtpScreen = () => {
     mutationFn: sendOtp,
 
     onSuccess: (response) => {
-      console.log("OTP sent successfully:", response);
       showToast({
         type: "success",
         title: "Success",
@@ -37,10 +36,6 @@ const SendOtpScreen = () => {
           reqId: response?.data?.reqId ?? "",
         },
       });
-    },
-
-    onError: (error) => {
-      // console.log("OTP failed:", error);
     },
   });
 

@@ -1,12 +1,11 @@
 import { logout as logoutApi } from "@/api/auth.api";
 import { LogoutConfirmSheet } from "@/components/core/profile/LogoutConfirmSheet";
+import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { useAuthStore } from "@/store/authStore";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import type { LucideIcon } from "lucide-react-native";
-import { ChevronRight, LogOut, MessageCircleMore } from "lucide-react-native";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -14,7 +13,7 @@ type Colors = ReturnType<typeof useTheme>["colors"];
 
 type MenuItem = {
   key: string;
-  icon: LucideIcon;
+  icon: ComponentProps<typeof AppIcon>["name"];
   title: string;
   isDestructive?: boolean;
   onPress: () => void;
@@ -32,7 +31,7 @@ const ProfileScreen = () => {
     try {
       await logoutApi();
     } catch {
-      // Clear the local session even if the server call fails.
+      // Ignore API errors
     } finally {
       setLoggingOut(false);
       setShowLogout(false);
@@ -43,7 +42,7 @@ const ProfileScreen = () => {
   const menuItems: MenuItem[] = [
     {
       key: "contact-us",
-      icon: MessageCircleMore,
+      icon: "MessageCircleMore",
       title: "Contact Us",
       onPress: () => {
         Linking.openURL("https://wa.me/917860754573");
@@ -51,7 +50,7 @@ const ProfileScreen = () => {
     },
     {
       key: "logout",
-      icon: LogOut,
+      icon: "LogOut",
       title: "Logout",
       isDestructive: true,
       onPress: () => setShowLogout(true),
@@ -94,7 +93,8 @@ const ProfileScreen = () => {
               ]}
             >
               <View style={styles.menuItemLeft}>
-                <item.icon
+                <AppIcon
+                  name={item.icon}
                   size={20}
                   color={item.isDestructive ? colors.error : colors.text}
                 />
@@ -109,7 +109,11 @@ const ProfileScreen = () => {
                 </AppText>
               </View>
               {!item.isDestructive && (
-                <ChevronRight size={18} color={colors.textMuted} />
+                <AppIcon
+                  name="ChevronRight"
+                  size={18}
+                  color={colors.textMuted}
+                />
               )}
             </Pressable>
           ))}

@@ -1,5 +1,5 @@
+import axios, { isAxiosError } from "axios";
 import type { AxiosRequestConfig, Method } from "axios";
-import axios from "axios";
 
 import { useAuthStore } from "@/store/authStore";
 
@@ -68,7 +68,7 @@ export const apiConnector = async ({
 
     return response;
   } catch (error) {
-    if (axios.isAxiosError(error)) {
+    if (isAxiosError(error)) {
       if (ENABLE_API_LOGS) {
         console.log("====================================");
         console.log("API ERROR:", error.response?.data ?? error);

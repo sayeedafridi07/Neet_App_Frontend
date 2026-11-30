@@ -1,17 +1,24 @@
-import type { AxiosResponse } from "axios";
 import { MutationCache, QueryClient } from "@tanstack/react-query";
 
 import { showToast } from "@/utils/toast";
 
 export const queryClient = new QueryClient({
   mutationCache: new MutationCache({
-    onError: (error) => {
-      const response = error as unknown as AxiosResponse | undefined;
+    onError: (error: any) => {
+      // apiConnector throws error.response (has status/data) or a raw AxiosError (network/timeout)
+      const status = error?.status ?? error?.response?.status;
+      const message =
+        error?.data?.message ??
+        error?.response?.data?.message ??
+        (error?.code === "ECONNABORTED"
+          ? "Request timed out. Please try again."
+          : error?.message === "Network Error"
+            ? "Unable to reach server. Check your connection."
+            : "Something went wrong. Please try again.");
 
       showToast({
         type: "error",
-        // title: `${response?.status}: ${response?.data?.message}`,
-        message: `${response?.status}: ${response?.data?.message}`,
+        message: status ? `${status}: ${message}` : message,
       });
     },
   }),

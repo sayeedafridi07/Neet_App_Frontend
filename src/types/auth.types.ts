@@ -7,7 +7,6 @@ export interface SendOtpData {
 }
 
 export interface VerifyOtpBody {
-  phone: string;
   otp: string;
   reqId: string;
 }

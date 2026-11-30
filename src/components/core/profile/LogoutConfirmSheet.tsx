@@ -1,8 +1,8 @@
 import { AppButton } from "@/components/ui/AppButton";
+import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import { LogOut } from "lucide-react-native";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -49,7 +49,7 @@ export const LogoutConfirmSheet = ({
           <View style={styles.handle} />
 
           <View style={styles.iconWrap}>
-            <LogOut size={28} color={colors.error} />
+            <AppIcon name="LogOut" size={28} color={colors.error} />
           </View>
 
           <AppText variant="subtitle" style={styles.title}>
@@ -110,7 +110,7 @@ const createStyles = (colors: Colors) =>
       width: 64,
       height: 64,
       borderRadius: Radius.full,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.error + "1A",
       alignItems: "center",
       justifyContent: "center",
       marginBottom: Spacing.lg,

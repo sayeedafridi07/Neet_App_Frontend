@@ -13,10 +13,7 @@ export const mobileSchema = z.object({
 });
 
 export const otpSchema = z.object({
-  phone: z
-    .string()
-    .trim()
-    .regex(/^[6-9]\d{9}$/, "Please enter a valid 10-digit phone number"),
+  reqId: z.string().min(1, { error: "Request ID is required" }),
   otp: z
     .string()
     .length(6, { error: "OTP must be 6 digits" })
