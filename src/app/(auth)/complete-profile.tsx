@@ -8,8 +8,8 @@ import { useAuthStore } from "@/store/authStore";
 import { Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
-import { Keyboard, StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { Keyboard, StyleSheet, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -23,6 +23,9 @@ const CompleteProfile = () => {
     schoolName: "",
     targetYear: "",
   });
+  const schoolRef = useRef<TextInput>(null);
+  const cityRef = useRef<TextInput>(null);
+  const targetYearRef = useRef<TextInput>(null);
   const [errors, setErrors] = useState<
     Partial<Record<keyof typeof formData, string | undefined>>
   >({});
@@ -52,6 +55,10 @@ const CompleteProfile = () => {
       targetYear: formData.targetYear ? Number(formData.targetYear) : undefined,
     };
     const result = registerSchema.safeParse(payload);
+
+    // Hide keyboard
+    Keyboard.dismiss();
+
     if (!result.success) {
       const fieldErrors: Partial<Record<keyof typeof formData, string>> = {};
       result.error.issues.forEach((issue) => {
@@ -64,9 +71,6 @@ const CompleteProfile = () => {
       return;
     }
 
-    // Hide keyboard
-    Keyboard.dismiss();
-
     registerMutation(result.data);
   };
 
@@ -77,6 +81,7 @@ const CompleteProfile = () => {
         enableOnAndroid
         keyboardShouldPersistTaps="handled"
         extraScrollHeight={20}
+        keyboardDismissMode="interactive"
         contentContainerStyle={styles.contentContainer}
       >
         <View style={styles.content}>
@@ -94,28 +99,43 @@ const CompleteProfile = () => {
             value={formData.name}
             onChangeText={(text) => handleOnChange("name", text)}
             placeholder="Name"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => schoolRef.current?.focus()}
             error={errors?.name}
           />
           <AppInput
+            ref={schoolRef}
             label="School Name"
             value={formData.schoolName}
             onChangeText={(text) => handleOnChange("schoolName", text)}
             placeholder="School Name"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => cityRef.current?.focus()}
             error={errors?.schoolName}
           />
           <AppInput
+            ref={cityRef}
             label="City"
             value={formData.city}
             onChangeText={(text) => handleOnChange("city", text)}
             placeholder="City"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => targetYearRef.current?.focus()}
             error={errors?.city}
           />
           <AppInput
+            ref={targetYearRef}
             label="Target Year"
             value={formData.targetYear}
             onChangeText={(text) => handleOnChange("targetYear", text)}
             placeholder="Target Year"
-            keyboardType="numeric"
+            keyboardType="number-pad"
+            maxLength={4}
+            returnKeyType="done"
+            onSubmitEditing={handleSubmit}
             error={errors?.targetYear}
           />
         </View>

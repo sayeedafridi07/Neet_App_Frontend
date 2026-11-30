@@ -12,6 +12,11 @@ import { AppText } from "./AppText";
 
 export type AppInputProps = TextInputProps & {
   /**
+   * Ref forwarded to the underlying TextInput (React 19 ref-as-prop).
+   */
+  ref?: React.Ref<TextInput>;
+
+  /**
    * Optional label displayed above the input.
    */
   label?: string;
