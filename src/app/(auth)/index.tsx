@@ -34,6 +34,7 @@ const SendOtpScreen = () => {
         pathname: "/verify-otp",
         params: {
           phone,
+          reqId: response?.data?.reqId ?? "",
         },
       });
     },
@@ -75,7 +76,7 @@ const SendOtpScreen = () => {
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
         <AppText variant="title" style={styles.title}>
-          Welcome to Neet App
+          Welcome to Gemineet
         </AppText>
 
         <View style={styles.inputRow}>

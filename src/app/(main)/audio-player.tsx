@@ -22,6 +22,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
 
+// Shorter titles get bigger text; long ones shrink so more fits in the box
+const getKeywordTitleSize = (title: string) => {
+  const len = title.length;
+  const fontSize =
+    len <= 20 ? 34 : len <= 60 ? 28 : len <= 120 ? 24 : len <= 250 ? 20 : 17;
+  return { fontSize, lineHeight: Math.round(fontSize * 1.35) };
+};
+
 const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
 const AudioPlayerScreen = () => {
@@ -126,17 +134,12 @@ const AudioPlayerScreen = () => {
               nestedScrollEnabled
               showsVerticalScrollIndicator={false}
             >
-              <View
-                style={{
-                  flex: 1,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
+              <AppText
+                variant="heading"
+                style={[styles.keywordTitle, getKeywordTitleSize(lecture.title)]}
               >
-                <AppText variant="heading" style={styles.keywordTitle}>
-                  {lecture.title}
-                </AppText>
-              </View>
+                {lecture.title}
+              </AppText>
             </ScrollView>
           ) : (
             <AppText variant="title" style={styles.title}>
@@ -361,10 +364,13 @@ const createStyles = (colors: Colors) =>
       minHeight: ScreenHeight * 0.5,
     },
     keywordTitleContent: {
+      flexGrow: 1,
+      justifyContent: "center",
+      alignItems: "center",
       paddingVertical: Spacing.xl,
       paddingHorizontal: Spacing.lg,
     },
-    keywordTitle: { color: colors.text, flex: 1 },
+    keywordTitle: { color: colors.text, textAlign: "center" },
     title: { color: colors.text },
     description: { color: colors.text },
     controls: {

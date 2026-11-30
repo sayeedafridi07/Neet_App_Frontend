@@ -3,6 +3,7 @@ import type {
   AuthUser,
   RegisterBody,
   SendOtpBody,
+  SendOtpData,
   VerifyOtpBody,
   VerifyOtpData,
 } from "@/types";
@@ -15,7 +16,7 @@ const { SEND_OTP_API, VERIFY_OTP_API, REGISTER_API, LOGOUT_API } =
 // Send OTP
 export const sendOtp = async (
   body: SendOtpBody,
-): Promise<ApiResponse<null>> => {
+): Promise<ApiResponse<SendOtpData>> => {
   const { data } = await apiConnector({
     method: "POST",
     url: SEND_OTP_API,

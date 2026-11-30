@@ -2,9 +2,14 @@ export interface SendOtpBody {
   phone: string;
 }
 
+export interface SendOtpData {
+  reqId: string;
+}
+
 export interface VerifyOtpBody {
   phone: string;
   otp: string;
+  reqId: string;
 }
 
 export interface AuthUser {

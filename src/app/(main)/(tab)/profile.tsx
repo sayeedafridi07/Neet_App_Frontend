@@ -1,9 +1,12 @@
+import { logout as logoutApi } from "@/api/auth.api";
+import { LogoutConfirmSheet } from "@/components/core/profile/LogoutConfirmSheet";
 import { AppText } from "@/components/ui/AppText";
 import { useAuthStore } from "@/store/authStore";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { LucideIcon } from "lucide-react-native";
 import { ChevronRight, LogOut, MessageCircleMore } from "lucide-react-native";
+import { useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -21,6 +24,21 @@ const ProfileScreen = () => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const { user, logout } = useAuthStore((state) => state);
+  const [showLogout, setShowLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logoutApi();
+    } catch {
+      // Clear the local session even if the server call fails.
+    } finally {
+      setLoggingOut(false);
+      setShowLogout(false);
+      logout();
+    }
+  };
 
   const menuItems: MenuItem[] = [
     {
@@ -36,9 +54,7 @@ const ProfileScreen = () => {
       icon: LogOut,
       title: "Logout",
       isDestructive: true,
-      onPress: () => {
-        logout();
-      },
+      onPress: () => setShowLogout(true),
     },
   ];
 
@@ -99,6 +115,13 @@ const ProfileScreen = () => {
           ))}
         </View>
       </ScrollView>
+
+      <LogoutConfirmSheet
+        visible={showLogout}
+        loading={loggingOut}
+        onCancel={() => setShowLogout(false)}
+        onConfirm={handleLogout}
+      />
     </SafeAreaView>
   );
 };

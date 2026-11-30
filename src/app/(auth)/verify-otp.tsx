@@ -12,16 +12,18 @@ import { StyleSheet, View } from "react-native";
 import { OtpInput, type OtpInputRef } from "react-native-otp-entry";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const OTP_DURATION = 10;
+const OTP_DURATION = 60;
 
 const VerifyOtpScreen = () => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const router = useRouter();
   const { setToken, setUser } = useAuthStore((state) => state);
-  const { phone } = useLocalSearchParams<{
+  const { phone, reqId: initialReqId } = useLocalSearchParams<{
     phone: string;
+    reqId: string;
   }>();
+  const [reqId, setReqId] = useState(initialReqId ?? "");
   const otpInputRef = useRef<OtpInputRef>(null);
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
@@ -74,6 +76,7 @@ const VerifyOtpScreen = () => {
 
     onError: (error) => {
       console.log("Verify OTP Error:", error);
+      otpInputRef.current?.clear();
       setOtp("");
       setError(error?.data?.message ?? "Invalid OTP. Please try again.");
       showToast({
@@ -97,6 +100,9 @@ const VerifyOtpScreen = () => {
         title: "Success",
         message: response?.message ?? "OTP resent successfully",
       });
+      if (response?.data?.reqId) {
+        setReqId(response.data.reqId);
+      }
       otpInputRef.current?.clear();
       setOtp("");
       setError("");
@@ -175,7 +181,7 @@ const VerifyOtpScreen = () => {
     });
   };
 
-  const formattedTimer = `00:${String(timer).padStart(2, "0")}`;
+  const formattedTimer = `${String(Math.floor(timer / 60)).padStart(2, "0")}:${String(timer % 60).padStart(2, "0")}`;
 
   const isLoading = isVerifyingOtp || isResendingOtp;
 
@@ -216,6 +222,7 @@ const VerifyOtpScreen = () => {
                 verifyOtpMutation({
                   phone,
                   otp: text,
+                  reqId,
                 });
               }
             }}
