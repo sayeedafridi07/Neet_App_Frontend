@@ -51,8 +51,6 @@ const PlanCard = ({ plan, selected, onPress }: PlanCardProps) => {
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
       style={({ pressed }) => [
         styles.plan,
         selected && styles.planSelected,

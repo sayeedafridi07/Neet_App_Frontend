@@ -26,10 +26,12 @@ export const quizAttemptQueryKey = (attemptId: string) =>
 /** Starts a new attempt, or resumes the in-progress one. */
 export const startQuizAttempt = async (
   quizId: string,
+  durationMinutes?: number,
 ): Promise<ApiResponse<StartQuizAttemptData>> => {
   const { data } = await apiConnector({
     method: "POST",
     url: START_ATTEMPT_API(quizId),
+    bodyData: durationMinutes != null ? { durationMinutes } : undefined,
   });
   return data;
 };

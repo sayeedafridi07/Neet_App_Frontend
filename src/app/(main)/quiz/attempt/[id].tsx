@@ -174,6 +174,7 @@ const QuizAttemptScreen = () => {
       // Progress (completed sets / %) changed — refetch quiz lists & detail.
       queryClient.invalidateQueries({ queryKey: ["quizzes"] });
       queryClient.invalidateQueries({ queryKey: ["quiz"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
       router.replace({
         pathname: "/quiz/result/[attemptId]",
         params: { attemptId: res.data?.attemptId ?? attemptId },
@@ -263,8 +264,6 @@ const QuizAttemptScreen = () => {
           <Pressable
             onPress={handleMarkForReview}
             style={[styles.reviewBtn, marked && styles.reviewBtnActive]}
-            accessibilityRole="button"
-            accessibilityState={{ selected: marked }}
           >
             <AppIcon
               name="Bookmark"
@@ -317,7 +316,6 @@ const QuizAttemptScreen = () => {
         <Pressable
           onPress={() => setShowPalette(true)}
           style={styles.paletteBtn}
-          accessibilityLabel="Open question palette"
         >
           <AppIcon name="LayoutGrid" size={24} color={colors.onPrimary} />
         </Pressable>

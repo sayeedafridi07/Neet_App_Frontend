@@ -2,10 +2,16 @@ import type { Pagination } from "./api.types";
 
 export type QuizType = "CHAPTER" | "TEST_SERIES";
 
+export interface QuizChapterSubjectRef {
+  questionsPerSet: number;
+  durationOptions: number[];
+}
+
 export interface QuizChapterRef {
   id: string;
   name: string;
   slug: string;
+  subject?: QuizChapterSubjectRef;
 }
 
 // Shape returned by GET /quizzes and GET /quizzes/:id

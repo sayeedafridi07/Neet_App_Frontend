@@ -41,7 +41,6 @@ export const LogoutConfirmSheet = ({
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={close}
-          accessibilityLabel="Dismiss"
         />
         <View
           style={[styles.sheet, { paddingBottom: Spacing.lg + insets.bottom }]}

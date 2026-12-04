@@ -114,7 +114,6 @@ const QuestionPalette = ({
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
-          accessibilityLabel="Close palette"
         />
         <View style={styles.sheet}>
           <View style={styles.header}>
@@ -125,7 +124,6 @@ const QuestionPalette = ({
               onPress={onClose}
               style={styles.closeBtn}
               hitSlop={8}
-              accessibilityLabel="Close palette"
             >
               <AppIcon name="X" size={20} color={colors.primary} />
             </Pressable>
@@ -182,8 +180,6 @@ const QuestionPalette = ({
                     isCurrent && styles.currentBox,
                     pressed && styles.pressed,
                   ]}
-                  accessibilityLabel={`Question ${index + 1}`}
-                  accessibilityState={{ selected: isCurrent }}
                 >
                   <AppText variant="smallBold" style={{ color: s.text }}>
                     {index + 1}

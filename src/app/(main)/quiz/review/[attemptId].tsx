@@ -212,9 +212,6 @@ const QuestionCard = memo(function QuestionCard({
                     styles.option,
                     { backgroundColor: c.bg, borderColor: c.border },
                   ]}
-                  accessibilityLabel={`Option ${String.fromCharCode(65 + i)}${
-                    option.isCorrect ? ", correct answer" : ""
-                  }${option.isSelected ? ", your answer" : ""}`}
                 >
                   <AppText variant="smallBold" style={{ color: c.text }}>
                     {String.fromCharCode(65 + i)}.
@@ -337,7 +334,6 @@ const QuizReviewScreen = () => {
               onPress={() => setShowPalette(true)}
               style={styles.paletteBtn}
               hitSlop={6}
-              accessibilityLabel="Jump to question"
             >
               <AppIcon name="LayoutGrid" size={20} color={colors.primary} />
             </Pressable>

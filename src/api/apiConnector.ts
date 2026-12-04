@@ -1,6 +1,7 @@
 import type { AxiosRequestConfig, Method } from "axios";
 import axios, { isAxiosError } from "axios";
 
+import { queryClient } from "@/config/queryClient";
 import { useAuthStore } from "@/store/authStore";
 
 const ENABLE_API_LOGS = true;
@@ -73,6 +74,16 @@ export const apiConnector = async ({
         console.log("====================================");
         console.log("API ERROR:", error.response?.data ?? error);
         console.log("====================================");
+      }
+
+      // Token rejected/expired: drop the session; Stack.Protected redirects to (auth)
+      if (
+        error.response?.status === 401 &&
+        requiresAuth &&
+        useAuthStore.getState().token
+      ) {
+        useAuthStore.getState().logout();
+        queryClient.clear();
       }
 
       throw error.response || error;

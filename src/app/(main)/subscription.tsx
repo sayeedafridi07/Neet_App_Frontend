@@ -187,7 +187,6 @@ const SubscriptionScreen = () => {
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
-          accessibilityLabel="Close"
           style={({ pressed }) => [styles.close, pressed && styles.pressed]}
         >
           <AppIcon name="X" size={20} color={colors.onCard} />

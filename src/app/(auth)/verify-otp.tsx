@@ -219,12 +219,9 @@ const VerifyOtpScreen = () => {
                 focusStickBlinkingDuration={500}
                 onTextChange={handleOnChange}
                 textInputProps={{
-                  accessibilityLabel: "One-Time Password",
                   caretHidden: true,
                 }}
                 textProps={{
-                  accessibilityRole: "text",
-                  accessibilityLabel: "OTP digit",
                   allowFontScaling: false,
                 }}
                 theme={{

@@ -61,3 +61,11 @@ export const subscriptionEndpoints = {
 export const userEndpoints = {
   ME_API: BASE_URL + "/users/me",
 };
+
+// ANALYTICS ENDPOINTS (student performance)
+export const analyticsEndpoints = {
+  OVERVIEW_API: BASE_URL + "/analytics/overview",
+  SUBJECTS_API: BASE_URL + "/analytics/subjects",
+  CHAPTERS_API: BASE_URL + "/analytics/chapters",
+  TRENDS_API: BASE_URL + "/analytics/trends",
+};

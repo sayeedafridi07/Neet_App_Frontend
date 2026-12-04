@@ -53,7 +53,6 @@ const QuizTimer = ({ deadline, onExpire }: QuizTimerProps) => {
   return (
     <View
       style={[styles.container, { borderColor: tint }]}
-      accessibilityLabel={`Time left ${format(seconds)}`}
     >
       <AppIcon name="Timer" size={16} color={tint} />
       <AppText variant="smallBold" style={{ color: tint, fontVariant: ["tabular-nums"] }}>

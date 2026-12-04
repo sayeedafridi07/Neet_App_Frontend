@@ -43,8 +43,8 @@ const TabLayout = () => {
       <Tabs.Screen
         name="analysis"
         options={{
-          title: "Analysis",
-          tabBarIcon: ({ color }) => <AppIcon name="Award" color={color} />,
+          title: "Performance",
+          tabBarIcon: ({ color }) => <AppIcon name="ChartSpline" color={color} />,
         }}
       />
       <Tabs.Screen

@@ -1,16 +1,42 @@
-import { getMyAttempts } from "@/api/quizAttempts.api";
+import AnswerBreakdownCard from "@/components/core/performance/AnswerBreakdownCard";
+import FilterChips from "@/components/core/performance/FilterChips";
+import PerformanceSummaryGrid from "@/components/core/performance/PerformanceSummaryGrid";
+import SectionHeader from "@/components/core/performance/SectionHeader";
+import {
+  PerformanceSkeleton,
+  SkeletonCard,
+} from "@/components/core/performance/Skeleton";
+import {
+  EmptyState,
+  InfoBanner,
+  InlineError,
+} from "@/components/core/performance/StateViews";
+import SubjectPerformanceCard from "@/components/core/performance/SubjectPerformanceCard";
+import TrendCard from "@/components/core/performance/TrendCard";
 import AppIcon from "@/components/ui/AppIcon";
+import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
 import { AppText } from "@/components/ui/AppText";
+import { useClasses } from "@/hooks/useClasses";
+import {
+  usePerformanceOverview,
+  type SubjectPerformanceItem,
+} from "@/hooks/usePerformanceAnalytics";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import type { QuizAttemptHistoryItem } from "@/types";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
+import type { AnalyticsPeriod, TrendGroupBy } from "@/types";
 import {
-  ActivityIndicator,
-  FlatList,
+  GROUP_BY_FOR_PERIOD,
+  PERFORMANCE_THRESHOLDS,
+  PERIOD_OPTIONS,
+  resolveGroupBy,
+} from "@/utils/analytics";
+import { router } from "expo-router";
+import { useState } from "react";
+import {
   Pressable,
+  RefreshControl,
+  ScrollView,
   StyleSheet,
   View,
 } from "react-native";
@@ -18,128 +44,218 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
 
-const PAGE_SIZE = 10;
+const ALL_CLASSES = "all";
+const DEFAULT_PERIOD: AnalyticsPeriod = "30d";
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
-const AnalysisScreen = () => {
+const PerformanceScreen = () => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useInfiniteQuery({
-    queryKey: ["my-attempts"],
-    queryFn: ({ pageParam }) =>
-      getMyAttempts({ page: pageParam, limit: PAGE_SIZE }),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) => {
-      const p = lastPage?.data?.pagination;
-      return p && p.page < p.totalPages ? p.page + 1 : undefined;
-    },
-  });
+  const [period, setPeriod] = useState<AnalyticsPeriod>(DEFAULT_PERIOD);
+  const [classFilter, setClassFilter] = useState(ALL_CLASSES);
+  const [preferredGroupBy, setPreferredGroupBy] = useState<TrendGroupBy>();
+  const groupBy = resolveGroupBy(period, preferredGroupBy);
+  const classId = classFilter === ALL_CLASSES ? undefined : classFilter;
 
-  const attempts = data?.pages.flatMap((p) => p?.data?.attempts ?? []) ?? [];
+  const { classes } = useClasses();
+  const classChips = [
+    { label: "All Classes", value: ALL_CLASSES },
+    ...classes.map((c) => ({ label: c.name, value: c.id })),
+  ];
 
-  const pullToRefresh = usePullToRefresh(refetch);
+  const { overview, subjects, subjectItems, trends, refetchAll } =
+    usePerformanceOverview({ period, classId, groupBy });
 
-  const openAttempt = (a: QuizAttemptHistoryItem) => {
-    if (a.status === "IN_PROGRESS") {
-      router.push({ pathname: "/quiz/[id]", params: { id: a.quiz.id } });
-    } else {
-      router.push({
-        pathname: "/quiz/result/[attemptId]",
-        params: { attemptId: a.attemptId },
-      });
+  const pullToRefresh = usePullToRefresh(refetchAll);
+
+  const summary = overview.data?.data;
+  const isFiltered = period !== "all" || !!classId;
+  const hasNoPractice =
+    !!summary &&
+    summary.attemptsCompleted === 0 &&
+    summary.questionsAttempted === 0;
+  const isUpdating = overview.isPlaceholderData || subjects.isPlaceholderData;
+
+  const resetFilters = () => {
+    setPeriod("all");
+    setClassFilter(ALL_CLASSES);
+  };
+
+  const startPractising = () => {
+    const subjectId = subjectItems[0]?.subject.id;
+    if (subjectId)
+      router.push({ pathname: "/mcq-practice", params: { subjectId } });
+    else router.navigate("/");
+  };
+
+  const openSubject = (item: SubjectPerformanceItem) =>
+    router.push({
+      pathname: "/performance/[subjectId]",
+      params: {
+        subjectId: item.subject.id,
+        name: item.subject.name,
+        slug: item.subject.slug,
+        period,
+        ...(classId ? { classId } : {}),
+      },
+    });
+
+  const renderBody = () => {
+    // First load
+    if (!summary && overview.isLoading) {
+      return <PerformanceSkeleton variant="overview" />;
     }
+
+    // Nothing usable came back
+    if (!summary && overview.isError && !subjects.data) {
+      return (
+        <EmptyState
+          icon="CloudAlert"
+          title="Couldn't load your performance"
+          message="Check your connection and try again."
+          actionLabel="Retry"
+          onAction={refetchAll}
+        />
+      );
+    }
+
+    if (hasNoPractice && !isFiltered) {
+      return (
+        <EmptyState
+          icon="Sparkles"
+          title="Your progress starts here"
+          message="Solve your first practice set and we'll show your accuracy, strong chapters and where to focus next."
+          actionLabel="Start Practising"
+          onAction={startPractising}
+        />
+      );
+    }
+
+    if (hasNoPractice) {
+      return (
+        <EmptyState
+          icon="SearchX"
+          title="No practice in this view"
+          message="You haven't answered any questions for the selected period and class."
+          actionLabel="Show all time"
+          onAction={resetFilters}
+          secondaryLabel="Start Practising"
+          onSecondary={startPractising}
+        />
+      );
+    }
+
+    return (
+      <View style={[styles.sections, isUpdating && styles.updating]}>
+        {summary ? (
+          <>
+            {summary.questionsAttempted <
+              PERFORMANCE_THRESHOLDS.minAnswered && (
+              <InfoBanner
+                message={`Answer at least ${PERFORMANCE_THRESHOLDS.minAnswered} questions for reliable insights. Keep going!`}
+              />
+            )}
+            <PerformanceSummaryGrid overview={summary} />
+            <AnswerBreakdownCard answers={summary.answers} />
+          </>
+        ) : (
+          <InlineError
+            message="Couldn't load your summary."
+            onRetry={() => overview.refetch()}
+          />
+        )}
+
+        <TrendCard
+          series={trends.data?.data?.series}
+          groupBy={groupBy}
+          groupByOptions={GROUP_BY_FOR_PERIOD[period]}
+          onGroupByChange={setPreferredGroupBy}
+          isLoading={trends.isLoading}
+          isError={trends.isError}
+          onRetry={() => trends.refetch()}
+          showSeriesSwitch
+        />
+
+        <View style={styles.subjects}>
+          <SectionHeader
+            title="Subject-wise performance"
+            subtitle="Tap a subject for chapter-wise insights"
+          />
+          {subjects.isLoading && !subjects.data ? (
+            [0, 1, 2].map((i) => <SkeletonCard key={i} height={88} />)
+          ) : subjects.isError && !subjects.data ? (
+            <InlineError
+              message="Couldn't load subjects."
+              onRetry={() => subjects.refetch()}
+            />
+          ) : (
+            subjectItems.map((item) => (
+              <SubjectPerformanceCard
+                key={item.subject.id}
+                item={item}
+                onPress={openSubject}
+              />
+            ))
+          )}
+        </View>
+
+        <Pressable
+          onPress={() => router.push("/attempts")}
+          style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
+        >
+          <AppIcon
+            name="ClipboardClock"
+            size={20}
+            color={colors.textSecondary}
+          />
+          <AppText variant="bodyMedium" style={styles.linkText}>
+            Attempt history
+          </AppText>
+          <AppIcon name="ChevronRight" size={20} color={colors.textMuted} />
+        </Pressable>
+      </View>
+    );
   };
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
-      <View style={styles.top}>
-        <AppText variant="title" style={styles.heading}>
-          Analysis
-        </AppText>
-        <AppText variant="small" style={styles.subtitle}>
-          Your attempted quizzes. Tap one to see your score.
-        </AppText>
-      </View>
-
-      <FlatList
-        data={attempts}
-        keyExtractor={(item) => item.attemptId}
-        renderItem={({ item }) => {
-          const inProgress = item.status === "IN_PROGRESS";
-          return (
-            <Pressable
-              onPress={() => openAttempt(item)}
-              style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-            >
-              <View style={styles.cardBody}>
-                <AppText
-                  variant="bodyMedium"
-                  numberOfLines={1}
-                  style={styles.heading}
-                >
-                  {item.quiz.title}
-                </AppText>
-                <AppText variant="caption" style={styles.subtitle}>
-                  {inProgress
-                    ? "In progress · Tap to resume"
-                    : formatDate(item.submittedAt ?? item.startedAt)}
-                </AppText>
-              </View>
-              {!inProgress && (
-                <AppText variant="smallBold" style={styles.score}>
-                  {item.score ?? 0}/{item.quiz.totalMarks}
-                </AppText>
-              )}
-              <AppIcon
-                name="ChevronRight"
-                size={18}
-                color={colors.textMuted}
-              />
-            </Pressable>
-          );
-        }}
-        contentContainerStyle={styles.list}
+      <ScrollView
+        contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
-        refreshing={pullToRefresh.refreshing}
-        onRefresh={pullToRefresh.onRefresh}
-        onEndReachedThreshold={0.5}
-        onEndReached={() => {
-          if (hasNextPage && !isFetchingNextPage) fetchNextPage();
-        }}
-        ListFooterComponent={
-          isFetchingNextPage ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : null
+        refreshControl={
+          <RefreshControl
+            {...pullToRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
         }
-        ListEmptyComponent={
-          isLoading ? (
-            <ActivityIndicator color={colors.primary} style={styles.empty} />
-          ) : (
-            <Pressable onPress={() => refetch()} style={styles.empty}>
-              <AppText variant="small" style={styles.subtitle}>
-                {isError
-                  ? "Couldn't load your attempts. Tap to retry."
-                  : "You haven't attempted any quiz yet."}
-              </AppText>
-            </Pressable>
-          )
-        }
-      />
+      >
+        <View style={styles.header}>
+          <AppText variant="title" style={styles.title}>
+            Your Performance
+          </AppText>
+          <AppText variant="small" style={styles.subtitle}>
+            Track your progress and improve every day.
+          </AppText>
+        </View>
+
+        <View style={styles.filters}>
+          <AppSegmentedControl
+            options={PERIOD_OPTIONS}
+            value={period}
+            onChange={setPeriod}
+          />
+          {classes.length > 0 && (
+            <FilterChips
+              options={classChips}
+              value={classFilter}
+              onChange={setClassFilter}
+            />
+          )}
+        </View>
+
+        {renderBody()}
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -147,32 +263,33 @@ const AnalysisScreen = () => {
 const createStyles = (colors: Colors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    top: {
-      paddingHorizontal: Spacing.lg,
-      paddingTop: Spacing.md,
-      paddingBottom: Spacing.md,
-      gap: Spacing.xs,
-    },
-    heading: { color: colors.text },
-    list: {
+    scroll: {
       paddingHorizontal: Spacing.lg,
       paddingBottom: Spacing.section * 2,
-      gap: Spacing.md,
     },
+    header: {
+      paddingTop: Spacing.md,
+      gap: Spacing.xs,
+    },
+    title: { color: colors.text },
     subtitle: { color: colors.textSecondary },
-    empty: { alignItems: "center", marginTop: Spacing.xl },
-    card: {
+    filters: {
+      gap: Spacing.lg,
+      marginVertical: Spacing.xl,
+    },
+    sections: { gap: Spacing.lg },
+    updating: { opacity: 0.6 },
+    subjects: { gap: Spacing.md, marginTop: Spacing.sm },
+    linkRow: {
       flexDirection: "row",
       alignItems: "center",
       gap: Spacing.md,
       padding: Spacing.lg,
-      borderRadius: Radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: Radius.lg,
+      backgroundColor: colors.surface,
     },
-    pressed: { backgroundColor: colors.surface },
-    cardBody: { flex: 1, gap: Spacing.xxs },
-    score: { color: colors.primary },
+    linkText: { flex: 1, color: colors.text },
+    pressed: { opacity: 0.8 },
   });
 
-export default AnalysisScreen;
+export default PerformanceScreen;

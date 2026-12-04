@@ -8,6 +8,7 @@ import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -89,8 +90,17 @@ const QuizInstructionScreen = () => {
   });
   const quiz = response?.data;
 
+  const durationOptions = quiz?.chapter?.subject?.durationOptions ?? [];
+  const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (selectedDuration == null && durationOptions.length > 0) {
+      setSelectedDuration(durationOptions[0]);
+    }
+  }, [durationOptions, selectedDuration]);
+
   const { mutate: startQuiz, isPending: isStartingQuiz } = useMutation({
-    mutationFn: () => startQuizAttempt(id),
+    mutationFn: () => startQuizAttempt(id, selectedDuration ?? undefined),
     onSuccess: (response) => {
       router.replace({
         pathname: "/quiz/attempt/[id]",
@@ -273,6 +283,37 @@ const QuizInstructionScreen = () => {
           { paddingBottom: Math.max(insets.bottom, Spacing.lg) },
         ]}
       >
+        {durationOptions.length > 0 && (
+          <View style={styles.durationRow}>
+            <AppText variant="smallBold" style={styles.text}>
+              Choose your time
+            </AppText>
+            <View style={styles.segmented}>
+              {durationOptions.map((minutes) => {
+                const selected = minutes === selectedDuration;
+                return (
+                  <Pressable
+                    key={minutes}
+                    onPress={() => setSelectedDuration(minutes)}
+                    hitSlop={4}
+                    style={({ pressed }) => [
+                      styles.segment,
+                      selected && styles.segmentSelected,
+                      pressed && !selected && styles.segmentPressed,
+                    ]}
+                  >
+                    <AppText
+                      variant="smallBold"
+                      style={selected ? styles.onChip : styles.mutedText}
+                    >
+                      {minutes} min
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        )}
         <AppButton
           size="large"
           onPress={() => startQuiz()}
@@ -339,6 +380,27 @@ const createStyles = (colors: Colors) =>
       borderRadius: Radius.md,
     },
     onChip: { color: colors.onPrimary },
+
+    durationRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: Spacing.md,
+    },
+    segmented: {
+      flexDirection: "row",
+      gap: Spacing.xxs,
+      padding: Spacing.xxs,
+      borderRadius: Radius.full,
+      backgroundColor: colors.surface,
+    },
+    segment: {
+      paddingVertical: Spacing.xs,
+      paddingHorizontal: Spacing.md,
+      borderRadius: Radius.full,
+    },
+    segmentSelected: { backgroundColor: colors.primary },
+    segmentPressed: { opacity: 0.6 },
 
     legendList: { gap: Spacing.md },
     legendItem: {

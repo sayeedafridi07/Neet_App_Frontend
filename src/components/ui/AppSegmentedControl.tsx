@@ -68,7 +68,6 @@ const AppSegmentedControl = <T extends string | number>({
   return (
     <View
       onLayout={onLayout}
-      accessibilityRole="tablist"
       style={[styles.container, style]}
     >
       {width > 0 && (
@@ -81,8 +80,6 @@ const AppSegmentedControl = <T extends string | number>({
         return (
           <Pressable
             key={String(option.value)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
             onPress={() => !selected && onChange(option.value)}
             style={styles.segment}
           >
