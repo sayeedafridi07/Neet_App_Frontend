@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/core/performance/Skeleton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { LECTURE_FALLBACK_IMAGE } from "@/constants";
@@ -99,5 +100,21 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     },
     duration: { color: colors.textMuted, fontVariant: ["tabular-nums"] },
   });
+
+/** Placeholder matching AudioLectureCard's row layout. */
+export const AudioLectureCardSkeleton = () => {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+  return (
+    <View style={styles.row}>
+      <Skeleton width={42} height={42} radius={Radius.xs} />
+      <View style={styles.info}>
+        <Skeleton width="75%" height={14} />
+        <Skeleton width="40%" height={12} />
+      </View>
+      <Skeleton width={36} height={12} />
+    </View>
+  );
+};
 
 export default AudioLectureCard;

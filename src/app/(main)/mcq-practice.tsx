@@ -1,6 +1,7 @@
 import { getQuizzes } from "@/api/quizzes.api";
 import { useIsPremium } from "@/hooks/useCurrentUser";
 import PremiumBanner from "@/components/core/premium/PremiumBanner";
+import { Skeleton } from "@/components/core/performance/Skeleton";
 import AppIcon from "@/components/ui/AppIcon";
 import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
 import { AppText } from "@/components/ui/AppText";
@@ -13,7 +14,6 @@ import type { ApiQuiz } from "@/types";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -174,7 +174,27 @@ const McqPracticeScreen = () => {
         onRefresh={pullToRefresh.onRefresh}
         ListEmptyComponent={
           isLoading ? (
-            <ActivityIndicator color={colors.primary} style={styles.empty} />
+            <View style={styles.skeletons}>
+              <View style={styles.header}>
+                <Skeleton width="50%" height={20} />
+                <Skeleton width="35%" height={12} />
+              </View>
+              {Array.from({ length: 6 }, (_, i) => (
+                <View key={i} style={styles.card}>
+                  <View style={styles.cardHeader}>
+                    <Skeleton width={44} height={44} radius={Radius.md} />
+                    <View style={styles.info}>
+                      <Skeleton width="70%" height={14} />
+                      <Skeleton width="40%" height={12} />
+                    </View>
+                  </View>
+                  <View style={styles.progressBlock}>
+                    <Skeleton width="45%" height={12} />
+                    <Skeleton height={6} radius={Radius.full} />
+                  </View>
+                </View>
+              ))}
+            </View>
           ) : (
             <Pressable onPress={() => refetch()} style={styles.empty}>
               <AppText variant="small" style={styles.emptyText}>
@@ -251,6 +271,7 @@ const createStyles = (colors: Colors) =>
     },
     progressText: { color: colors.primary },
     banner: { marginBottom: Spacing.md },
+    skeletons: { gap: Spacing.md },
     empty: { alignItems: "center", marginTop: Spacing.xl },
     emptyText: { color: colors.textSecondary },
   });

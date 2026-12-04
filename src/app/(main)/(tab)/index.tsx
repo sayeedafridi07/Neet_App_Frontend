@@ -1,6 +1,8 @@
 import { getSubjects } from "@/api/subjects.api";
 import Header from "@/components/core/home/Header";
-import SubjectCard from "@/components/core/home/SubjectCard";
+import SubjectCard, {
+  SubjectCardSkeleton,
+} from "@/components/core/home/SubjectCard";
 import { AppText } from "@/components/ui/AppText";
 import { toSubject } from "@/data/subjects";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -8,7 +10,6 @@ import { Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -49,7 +50,11 @@ const HomeScreen = () => {
         </AppText>
 
         {isLoading ? (
-          <ActivityIndicator color={colors.primary} style={styles.empty} />
+          <View style={styles.list}>
+            {[0, 1, 2].map((i) => (
+              <SubjectCardSkeleton key={i} />
+            ))}
+          </View>
         ) : subjects.length === 0 ? (
           <Pressable onPress={() => refetch()} style={styles.empty}>
             <AppText variant="small" style={styles.emptyText}>

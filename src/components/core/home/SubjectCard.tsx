@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/core/performance/Skeleton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { Radius, Spacing } from "@/theme";
@@ -77,6 +78,28 @@ const SubjectCard = ({ subject }: { subject: Subject }) => {
 };
 
 export default SubjectCard;
+
+/** Placeholder matching SubjectCard's layout. */
+export const SubjectCardSkeleton = () => {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+  return (
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
+      <View style={[styles.cardTop, { gap: Spacing.sm }]}>
+        <Skeleton width="60%" height={32} />
+        <Skeleton width="85%" height={14} />
+      </View>
+      <View style={styles.cardBottom}>
+        <View style={styles.chips}>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} width={52} height={28} radius={Radius.full} />
+          ))}
+        </View>
+        <Skeleton width={52} height={52} radius={Radius.full} />
+      </View>
+    </View>
+  );
+};
 
 const createStyles = (colors: Colors) =>
   StyleSheet.create({

@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/core/performance/Skeleton";
 import { AppButton } from "@/components/ui/AppButton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
@@ -93,6 +94,31 @@ export function TestSeriesCard({ quiz, onPress }: Props) {
         )}
       </View>
       <AppButton onPress={onPress}>Take Test</AppButton>
+    </View>
+  );
+}
+
+/** Placeholder matching TestSeriesCard's layout. */
+export function TestSeriesCardSkeleton() {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
+  return (
+    <View style={styles.card}>
+      <Skeleton width="70%" height={20} />
+      <View style={styles.divider} />
+      <View style={styles.stats}>
+        {[0, 1, 2, 3].map((i) => (
+          <View key={i} style={styles.stat}>
+            <Skeleton width={32} height={32} radius={Radius.md} />
+            <View style={[styles.statText, { gap: Spacing.xs }]}>
+              <Skeleton width="50%" height={10} />
+              <Skeleton width="70%" height={14} />
+            </View>
+          </View>
+        ))}
+      </View>
+      <Skeleton height={48} radius={Radius.md} />
     </View>
   );
 }

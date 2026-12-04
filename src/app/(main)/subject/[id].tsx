@@ -1,4 +1,5 @@
 import { getSubjectById } from "@/api/subjects.api";
+import { Skeleton } from "@/components/core/performance/Skeleton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { toSubject } from "@/data/subjects";
@@ -8,7 +9,6 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -44,8 +44,46 @@ const SubjectDetailScreen = () => {
 
   if (!subjectData) {
     return (
-      <View style={[styles.container, styles.loading]}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={styles.container}>
+        <View
+          style={[
+            styles.hero,
+            {
+              backgroundColor: colors.surface,
+              paddingTop: insets.top + Spacing.sm,
+            },
+          ]}
+        >
+          <Pressable
+            onPress={() => router.back()}
+            hitSlop={10}
+            style={styles.backBtn}
+          >
+            <AppIcon name="ChevronLeft" color={colors.text} />
+          </Pressable>
+          <View style={styles.heroRow}>
+            <View style={[styles.heroText, { gap: Spacing.sm }]}>
+              <Skeleton width="65%" height={32} />
+              <Skeleton width="90%" height={14} />
+            </View>
+            <Skeleton width={104} height={104} radius={Radius.md} />
+          </View>
+        </View>
+        <View style={styles.list}>
+          <View style={[styles.sectionHeader, { gap: Spacing.xs }]}>
+            <Skeleton width="40%" height={20} />
+            <Skeleton width="70%" height={12} />
+          </View>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={styles.row}>
+              <Skeleton width={52} height={52} radius={Radius.md} />
+              <View style={[styles.rowText, { gap: Spacing.xs }]}>
+                <Skeleton width="50%" height={14} />
+                <Skeleton width="70%" height={12} />
+              </View>
+            </View>
+          ))}
+        </View>
       </View>
     );
   }
@@ -221,7 +259,6 @@ const createStyles = (colors: Colors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     scroll: { flex: 1 },
-    loading: { alignItems: "center", justifyContent: "center" },
     hero: {
       paddingHorizontal: Spacing.lg,
       paddingBottom: Spacing.xl,

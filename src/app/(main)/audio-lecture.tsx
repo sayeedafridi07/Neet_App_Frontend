@@ -1,5 +1,8 @@
 import { getAudioLectures } from "@/api/audio.api";
-import AudioLectureCard from "@/components/core/audio/AudioLectureCard";
+import AudioLectureCard, {
+  AudioLectureCardSkeleton,
+} from "@/components/core/audio/AudioLectureCard";
+import { Skeleton } from "@/components/core/performance/Skeleton";
 import { useIsPremium } from "@/hooks/useCurrentUser";
 import PremiumBanner from "@/components/core/premium/PremiumBanner";
 import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
@@ -14,7 +17,6 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -123,7 +125,15 @@ const AudioLectureScreen = () => {
         onRefresh={pullToRefresh.onRefresh}
         ListEmptyComponent={
           isLoading ? (
-            <ActivityIndicator color={colors.primary} style={styles.empty} />
+            <View style={styles.skeletons}>
+              <View style={styles.header}>
+                <Skeleton width="50%" height={20} />
+                <Skeleton width="35%" height={12} />
+              </View>
+              {Array.from({ length: 8 }, (_, i) => (
+                <AudioLectureCardSkeleton key={i} />
+              ))}
+            </View>
           ) : (
             <Pressable onPress={() => refetch()} style={styles.empty}>
               <AppText variant="small" style={styles.emptyText}>
@@ -150,6 +160,7 @@ const createStyles = (colors: Colors) =>
     header: { gap: Spacing.xxs, marginBottom: Spacing.xs },
     headerTitle: { color: colors.text },
     headerMeta: { color: colors.textSecondary },
+    skeletons: { gap: Spacing.md },
     empty: { alignItems: "center", marginTop: Spacing.xl },
     list: {
       paddingHorizontal: Spacing.lg,

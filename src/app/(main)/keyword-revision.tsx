@@ -1,5 +1,8 @@
 import { getKeywordRevisions } from "@/api/keywords.api";
-import AudioLectureCard from "@/components/core/audio/AudioLectureCard";
+import AudioLectureCard, {
+  AudioLectureCardSkeleton,
+} from "@/components/core/audio/AudioLectureCard";
+import { Skeleton } from "@/components/core/performance/Skeleton";
 import PremiumBanner from "@/components/core/premium/PremiumBanner";
 import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
 import { AppText } from "@/components/ui/AppText";
@@ -15,7 +18,6 @@ import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { Fragment, useMemo } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -154,7 +156,25 @@ const KeywordRevisionScreen = () => {
         onRefresh={pullToRefresh.onRefresh}
         ListEmptyComponent={
           isLoading ? (
-            <ActivityIndicator color={colors.primary} style={styles.empty} />
+            <View style={styles.skeletons}>
+              {[0, 1].map((c) => (
+                <View key={c} style={styles.card}>
+                  <View style={styles.chapterHeader}>
+                    <Skeleton width="55%" height={18} />
+                    <Skeleton width="35%" height={12} />
+                  </View>
+                  <View style={styles.headerDivider} />
+                  {[0, 1, 2].map((r) => (
+                    <Fragment key={r}>
+                      {r > 0 && <View style={styles.rowDivider} />}
+                      <View style={styles.row}>
+                        <AudioLectureCardSkeleton />
+                      </View>
+                    </Fragment>
+                  ))}
+                </View>
+              ))}
+            </View>
           ) : (
             <Pressable onPress={() => refetch()} style={styles.empty}>
               <AppText variant="small" style={styles.emptyText}>
@@ -212,6 +232,7 @@ const createStyles = (colors: Colors) =>
       backgroundColor: colors.border,
       marginLeft: Spacing.lg + 42 + Spacing.md,
     },
+    skeletons: { gap: Spacing.lg },
     empty: { alignItems: "center", marginTop: Spacing.xl },
     list: {
       paddingHorizontal: Spacing.lg,

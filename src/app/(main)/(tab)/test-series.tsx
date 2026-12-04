@@ -1,5 +1,8 @@
 import { getQuizzes } from "@/api/quizzes.api";
-import { TestSeriesCard } from "@/components/core/test-series/TestSeriesCard";
+import {
+  TestSeriesCard,
+  TestSeriesCardSkeleton,
+} from "@/components/core/test-series/TestSeriesCard";
 import { AppText } from "@/components/ui/AppText";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Spacing } from "@/theme";
@@ -85,7 +88,11 @@ const TestSeriesScreen = () => {
         }
         ListEmptyComponent={
           isLoading ? (
-            <ActivityIndicator color={colors.primary} style={styles.empty} />
+            <View style={styles.skeletons}>
+              {[0, 1, 2].map((i) => (
+                <TestSeriesCardSkeleton key={i} />
+              ))}
+            </View>
           ) : (
             <Pressable onPress={() => refetch()} style={styles.empty}>
               <AppText variant="small" style={styles.subtitle}>
@@ -117,6 +124,7 @@ const createStyles = (colors: Colors) =>
       gap: Spacing.md,
     },
     subtitle: { color: colors.textSecondary },
+    skeletons: { gap: Spacing.md },
     empty: { alignItems: "center", marginTop: Spacing.xl },
   });
 

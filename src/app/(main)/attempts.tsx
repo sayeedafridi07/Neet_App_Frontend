@@ -1,4 +1,5 @@
 import { getMyAttempts } from "@/api/quizAttempts.api";
+import { Skeleton } from "@/components/core/performance/Skeleton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import AppTopBar from "@/components/ui/AppTopBar";
@@ -113,7 +114,7 @@ const AttemptHistoryScreen = () => {
             </Pressable>
           );
         }}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         refreshing={pullToRefresh.refreshing}
         onRefresh={pullToRefresh.onRefresh}
@@ -128,7 +129,17 @@ const AttemptHistoryScreen = () => {
         }
         ListEmptyComponent={
           isLoading ? (
-            <ActivityIndicator color={colors.primary} style={styles.empty} />
+            <View style={styles.list}>
+              {Array.from({ length: 6 }, (_, i) => (
+                <View key={i} style={styles.card}>
+                  <View style={styles.cardBody}>
+                    <Skeleton width="70%" height={16} />
+                    <Skeleton width="35%" height={12} />
+                  </View>
+                  <Skeleton width={44} height={16} />
+                </View>
+              ))}
+            </View>
           ) : (
             <Pressable onPress={() => refetch()} style={styles.empty}>
               <AppText variant="small" style={styles.subtitle}>
@@ -154,7 +165,8 @@ const createStyles = (colors: Colors) =>
       gap: Spacing.xs,
     },
     heading: { color: colors.text },
-    list: {
+    list: { gap: Spacing.md },
+    listContent: {
       paddingHorizontal: Spacing.lg,
       paddingBottom: Spacing.section * 2,
       gap: Spacing.md,
