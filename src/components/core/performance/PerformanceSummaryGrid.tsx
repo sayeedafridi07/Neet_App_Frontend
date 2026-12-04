@@ -22,7 +22,7 @@ const PerformanceSummaryGrid = ({
           emphasis
           icon="Target"
           label="Overall accuracy"
-          value={formatPercent(overview.accuracy)}
+          value={formatPercent(overview?.accuracy)}
           caption={`${formatCount(answers.correct)} of ${formatCount(overview.questionsAttempted)} correct`}
           footer={
             <ProgressBar
