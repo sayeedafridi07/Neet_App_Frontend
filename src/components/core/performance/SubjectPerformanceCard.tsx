@@ -1,9 +1,13 @@
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
-import type { SubjectPerformanceItem } from "@/hooks/usePerformanceAnalytics";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import { formatCount, formatPercent } from "@/utils/analytics";
+import type { SubjectAnalytics } from "@/types";
+import {
+  classifyPerformance,
+  formatCount,
+  formatPercent,
+} from "@/utils/analytics";
 import { Pressable, StyleSheet, View } from "react-native";
 import PerformanceBadge from "./PerformanceBadge";
 import { levelColor, subjectColor, subjectIcon } from "./performanceColors";
@@ -12,17 +16,18 @@ import ProgressBar from "./ProgressBar";
 type Colors = ReturnType<typeof useTheme>["colors"];
 
 interface Props {
-  item: SubjectPerformanceItem;
-  onPress: (item: SubjectPerformanceItem) => void;
+  item: SubjectAnalytics;
+  onPress: (item: SubjectAnalytics) => void;
 }
 
 const SubjectPerformanceCard = ({ item, onPress }: Props) => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
-  const tint = subjectColor(item.subject.slug, colors);
-  const rated =
-    item.level !== "INSUFFICIENT_DATA" && item.level !== "NOT_STARTED";
-  const notStarted = item.level === "NOT_STARTED";
+  const slug = item.subjectName.toLowerCase();
+  const tint = subjectColor(slug, colors);
+  const level = classifyPerformance(item);
+  const rated = level !== "INSUFFICIENT_DATA" && level !== "NOT_STARTED";
+  const notStarted = level === "NOT_STARTED";
 
   return (
     <Pressable
@@ -30,7 +35,7 @@ const SubjectPerformanceCard = ({ item, onPress }: Props) => {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={[styles.icon, { backgroundColor: `${tint}22` }]}>
-        <AppIcon name={subjectIcon(item.subject.slug)} size={22} color={tint} />
+        <AppIcon name={subjectIcon(slug)} size={22} color={tint} />
       </View>
 
       <View style={styles.body}>
@@ -40,9 +45,9 @@ const SubjectPerformanceCard = ({ item, onPress }: Props) => {
             style={[styles.flex, styles.text]}
             numberOfLines={1}
           >
-            {item.subject.name}
+            {item.subjectName}
           </AppText>
-          <PerformanceBadge level={item.level} />
+          <PerformanceBadge level={level} />
         </View>
 
         <View style={styles.statsRow}>
@@ -55,13 +60,13 @@ const SubjectPerformanceCard = ({ item, onPress }: Props) => {
           <AppText variant="caption" style={styles.secondary}>
             {notStarted
               ? "No questions yet"
-              : `${formatCount(item.questionsAttempted)} questions`}
+              : `${formatCount(item.attemptedQuestions)} questions`}
           </AppText>
         </View>
 
         <ProgressBar
           value={notStarted ? null : item.accuracy}
-          color={rated ? levelColor(item.level, colors) : colors.textMuted}
+          color={rated ? levelColor(level, colors) : colors.textMuted}
         />
       </View>
 

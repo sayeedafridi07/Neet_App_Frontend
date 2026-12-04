@@ -10,7 +10,7 @@ const PLOT = { top: 6, bottom: 4 } as const;
 interface AnswerCountsChartProps {
   width: number;
   height?: number;
-  data: { correct: number; wrong: number }[];
+  data: { correctAnswers: number; wrongAnswers: number }[];
   selectedIndex: number | null;
   onSelect: (index: number) => void;
 }
@@ -26,7 +26,7 @@ const AnswerCountsChart = ({
   const { colors } = useTheme();
   const palette = answerColors(colors);
   const { xFor, indexForX, step } = xScale(width, data.length);
-  const max = Math.max(1, ...data.map((d) => d.correct + d.wrong));
+  const max = Math.max(1, ...data.map((d) => d.correctAnswers + d.wrongAnswers));
   const plotH = height - PLOT.top - PLOT.bottom;
   const baseline = PLOT.top + plotH;
   const barW = Math.min(16, Math.max(3, step * 0.55));
@@ -49,11 +49,11 @@ const AnswerCountsChart = ({
           stroke={colors.border}
         />
         {data.map((d, i) => {
-          const total = d.correct + d.wrong;
+          const total = d.correctAnswers + d.wrongAnswers;
           if (total === 0) return null;
           const dim = selectedIndex !== null && selectedIndex !== i;
-          const correctH = (d.correct / max) * plotH;
-          const wrongH = (d.wrong / max) * plotH;
+          const correctH = (d.correctAnswers / max) * plotH;
+          const wrongH = (d.wrongAnswers / max) * plotH;
           const x = xFor(i) - barW / 2;
           return (
             <Rect
@@ -70,9 +70,9 @@ const AnswerCountsChart = ({
         })}
         {/* Correct drawn over the bottom of each bar */}
         {data.map((d, i) => {
-          if (d.correct === 0) return null;
+          if (d.correctAnswers === 0) return null;
           const dim = selectedIndex !== null && selectedIndex !== i;
-          const correctH = (d.correct / max) * plotH;
+          const correctH = (d.correctAnswers / max) * plotH;
           return (
             <Rect
               key={`c${i}`}
@@ -80,7 +80,7 @@ const AnswerCountsChart = ({
               y={baseline - correctH}
               width={barW}
               height={correctH}
-              rx={d.wrong === 0 ? radius : 0}
+              rx={d.wrongAnswers === 0 ? radius : 0}
               fill={palette.correct}
               opacity={dim ? 0.35 : 1}
             />

@@ -8,7 +8,6 @@ import {
 } from "@/components/core/performance/Skeleton";
 import {
   EmptyState,
-  InfoBanner,
   InlineError,
 } from "@/components/core/performance/StateViews";
 import SubjectPerformanceCard from "@/components/core/performance/SubjectPerformanceCard";
@@ -17,17 +16,13 @@ import AppIcon from "@/components/ui/AppIcon";
 import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
 import { AppText } from "@/components/ui/AppText";
 import { useClasses } from "@/hooks/useClasses";
-import {
-  usePerformanceOverview,
-  type SubjectPerformanceItem,
-} from "@/hooks/usePerformanceAnalytics";
+import { usePerformanceOverview } from "@/hooks/usePerformanceAnalytics";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import type { AnalyticsPeriod, TrendGroupBy } from "@/types";
+import type { AnalyticsPeriod, SubjectAnalytics, TrendGroupBy } from "@/types";
 import {
   GROUP_BY_FOR_PERIOD,
-  PERFORMANCE_THRESHOLDS,
   PERIOD_OPTIONS,
   resolveGroupBy,
 } from "@/utils/analytics";
@@ -63,17 +58,25 @@ const PerformanceScreen = () => {
     ...classes.map((c) => ({ label: c.name, value: c.id })),
   ];
 
-  const { overview, subjects, subjectItems, trends, refetchAll } =
-    usePerformanceOverview({ period, classId, groupBy });
+  const { overview, subjects, trends, refetchAll } = usePerformanceOverview({
+    period,
+    classId,
+    groupBy,
+  });
 
   const pullToRefresh = usePullToRefresh(refetchAll);
 
-  const summary = overview.data?.data;
+  const { data: overviewData } = overview;
+  const { data: subjectList = [] } = subjects;
+  const { data: trendData } = trends;
+
   const isFiltered = period !== "all" || !!classId;
+
   const hasNoPractice =
-    !!summary &&
-    summary.attemptsCompleted === 0 &&
-    summary.questionsAttempted === 0;
+    !!overviewData &&
+    overviewData.completedAttempts === 0 &&
+    overviewData.attemptedQuestions === 0;
+
   const isUpdating = overview.isPlaceholderData || subjects.isPlaceholderData;
 
   const resetFilters = () => {
@@ -82,19 +85,19 @@ const PerformanceScreen = () => {
   };
 
   const startPractising = () => {
-    const subjectId = subjectItems[0]?.subject.id;
+    const subjectId = subjectList[0]?.subjectId;
     if (subjectId)
       router.push({ pathname: "/mcq-practice", params: { subjectId } });
     else router.navigate("/");
   };
 
-  const openSubject = (item: SubjectPerformanceItem) =>
+  const openSubject = (item: SubjectAnalytics) =>
     router.push({
       pathname: "/performance/[subjectId]",
       params: {
-        subjectId: item.subject.id,
-        name: item.subject.name,
-        slug: item.subject.slug,
+        subjectId: item.subjectId,
+        name: item.subjectName,
+        slug: item.subjectName.toLowerCase(),
         period,
         ...(classId ? { classId } : {}),
       },
@@ -102,12 +105,12 @@ const PerformanceScreen = () => {
 
   const renderBody = () => {
     // First load
-    if (!summary && overview.isLoading) {
+    if (!overviewData && overview.isLoading) {
       return <PerformanceSkeleton variant="overview" />;
     }
 
     // Nothing usable came back
-    if (!summary && overview.isError && !subjects.data) {
+    if (!overviewData && overview.isError && !subjects.data) {
       return (
         <EmptyState
           icon="CloudAlert"
@@ -147,16 +150,10 @@ const PerformanceScreen = () => {
 
     return (
       <View style={[styles.sections, isUpdating && styles.updating]}>
-        {summary ? (
+        {overviewData ? (
           <>
-            {summary.questionsAttempted <
-              PERFORMANCE_THRESHOLDS.minAnswered && (
-              <InfoBanner
-                message={`Answer at least ${PERFORMANCE_THRESHOLDS.minAnswered} questions for reliable insights. Keep going!`}
-              />
-            )}
-            <PerformanceSummaryGrid overview={summary} />
-            <AnswerBreakdownCard answers={summary.answers} />
+            <PerformanceSummaryGrid overview={overviewData} />
+            <AnswerBreakdownCard answers={overviewData} />
           </>
         ) : (
           <InlineError
@@ -166,14 +163,13 @@ const PerformanceScreen = () => {
         )}
 
         <TrendCard
-          series={trends.data?.data?.series}
+          points={trendData}
           groupBy={groupBy}
           groupByOptions={GROUP_BY_FOR_PERIOD[period]}
           onGroupByChange={setPreferredGroupBy}
           isLoading={trends.isLoading}
           isError={trends.isError}
           onRetry={() => trends.refetch()}
-          showSeriesSwitch
         />
 
         <View style={styles.subjects}>
@@ -189,9 +185,9 @@ const PerformanceScreen = () => {
               onRetry={() => subjects.refetch()}
             />
           ) : (
-            subjectItems.map((item) => (
+            subjectList.map((item) => (
               <SubjectPerformanceCard
-                key={item.subject.id}
+                key={item.subjectId}
                 item={item}
                 onPress={openSubject}
               />
@@ -222,13 +218,7 @@ const PerformanceScreen = () => {
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            {...pullToRefresh}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
-          />
-        }
+        refreshControl={<RefreshControl {...pullToRefresh} />}
       >
         <View style={styles.header}>
           <AppText variant="title" style={styles.title}>

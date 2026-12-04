@@ -15,24 +15,23 @@ export const PERFORMANCE_THRESHOLDS = {
 } as const;
 
 /**
- * Backend classification wins when present. Otherwise:
- * no completed attempts → Not Started; < 20 answered → Insufficient Data;
+ * Nothing answered → Not Started; < 20 answered → Insufficient Data;
  * then accuracy ≥ 80 Strong, ≥ 50 Average, else Needs Improvement.
  */
 export const classifyPerformance = ({
   accuracy,
-  questionsAttempted,
-  attemptsCompleted,
-  performance,
+  attemptedQuestions,
+  completedAttempts = 0,
 }: {
   accuracy: number | null;
-  questionsAttempted: number;
-  attemptsCompleted: number;
-  performance?: PerformanceLevel | null;
+  attemptedQuestions: number;
+  completedAttempts?: number;
 }): PerformanceLevel => {
-  if (performance) return performance;
-  if (attemptsCompleted === 0 && questionsAttempted === 0) return "NOT_STARTED";
-  if (accuracy === null || questionsAttempted < PERFORMANCE_THRESHOLDS.minAnswered)
+  if (completedAttempts === 0 && attemptedQuestions === 0) return "NOT_STARTED";
+  if (
+    accuracy === null ||
+    attemptedQuestions < PERFORMANCE_THRESHOLDS.minAnswered
+  )
     return "INSUFFICIENT_DATA";
   if (accuracy >= PERFORMANCE_THRESHOLDS.strong) return "STRONG";
   if (accuracy >= PERFORMANCE_THRESHOLDS.average) return "AVERAGE";
@@ -47,10 +46,15 @@ export const PERFORMANCE_LABELS: Record<PerformanceLevel, string> = {
   NOT_STARTED: "Not Started",
 };
 
-// ─── Metrics (fallbacks when the backend omits a derived field) ────────────
+// ─── Metrics ────────────────────────────────────────────────────────────────
 
-export const computeAccuracy = ({ correct, wrong }: AnswerBreakdown) =>
-  correct + wrong > 0 ? (correct / (correct + wrong)) * 100 : null;
+export const computeAccuracy = ({
+  correctAnswers,
+  wrongAnswers,
+}: Pick<AnswerBreakdown, "correctAnswers" | "wrongAnswers">) =>
+  correctAnswers + wrongAnswers > 0
+    ? (correctAnswers / (correctAnswers + wrongAnswers)) * 100
+    : null;
 
 export const percentOf = (part: number, total: number) =>
   total > 0 ? (part / total) * 100 : 0;

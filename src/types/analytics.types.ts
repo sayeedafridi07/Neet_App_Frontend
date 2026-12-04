@@ -20,9 +20,9 @@ export type PerformanceLevel =
   | "NOT_STARTED";
 
 export interface AnswerBreakdown {
-  correct: number;
-  wrong: number;
-  skipped: number;
+  correctAnswers: number;
+  wrongAnswers: number;
+  skippedAnswers: number;
 }
 
 export interface AnalyticsParams {
@@ -39,20 +39,15 @@ export interface TrendParams extends AnalyticsParams {
 
 /** GET /analytics/overview */
 export interface AnalyticsOverview {
-  answers: AnswerBreakdown;
-  /** correct + wrong */
-  questionsAttempted: number;
-  /** null when questionsAttempted is 0 */
+  completedAttempts: number;
+  totalQuestions: number;
+  attemptedQuestions: number;
+  correctAnswers: number;
+  wrongAnswers: number;
+  skippedAnswers: number;
+  /** null when nothing answered */
   accuracy: number | null;
-  /** Submitted practice attempts, repeats included */
-  attemptsCompleted: number;
-  /** Distinct practice sets with at least one submitted attempt */
-  setsCompleted: number;
-  marksObtained: number;
-  maxMarks: number;
-  /** null when maxMarks is 0 */
-  scorePercentage: number | null;
-  lastPracticedAt: string | null;
+  totalScore: number;
 }
 
 export interface AnalyticsSubjectRef {
@@ -61,20 +56,16 @@ export interface AnalyticsSubjectRef {
   slug: string;
 }
 
+/** GET /analytics/subjects — one row per subject */
 export interface SubjectAnalytics {
-  subject: AnalyticsSubjectRef;
-  answers: AnswerBreakdown;
-  questionsAttempted: number;
+  subjectId: string;
+  subjectName: string;
+  attemptedQuestions: number;
+  correctAnswers: number;
+  wrongAnswers: number;
+  skippedAnswers: number;
+  /** null when nothing answered */
   accuracy: number | null;
-  attemptsCompleted: number;
-  setsCompleted: number;
-  /** Optional backend classification; the client falls back to thresholds */
-  performance?: PerformanceLevel | null;
-}
-
-/** GET /analytics/subjects */
-export interface SubjectsAnalyticsData {
-  subjects: SubjectAnalytics[];
 }
 
 export interface ChapterAnalytics {
@@ -89,7 +80,6 @@ export interface ChapterAnalytics {
   attemptsCompleted: number;
   setsCompleted: number;
   totalSets: number;
-  performance?: PerformanceLevel | null;
 }
 
 /** GET /analytics/chapters — every chapter of the subject + class, started or not */
@@ -98,24 +88,27 @@ export interface ChaptersAnalyticsData {
   chapters: ChapterAnalytics[];
 }
 
-export interface TrendPoint {
+/** GET /analytics/trends — one row per bucket */
+export interface TrendPoint extends AnalyticsOverview {
   /** ISO date of the bucket start */
   date: string;
-  correct: number;
-  wrong: number;
-  /** null when nothing was answered in this bucket — draw a gap, not 0 */
+}
+
+// ─── Raw backend responses ──────────────────────────────────────────────────
+// The backend returns flat counters; usePerformanceAnalytics maps them onto
+// the UI types above.
+
+export interface RawAnalyticsCounts {
+  attemptedQuestions: number;
+  correctAnswers: number;
+  wrongAnswers: number;
+  skippedAnswers: number;
   accuracy: number | null;
 }
 
-export interface TrendSeries {
-  /** "overall" or a subject id */
-  key: string;
-  subject: AnalyticsSubjectRef | null;
-  points: TrendPoint[];
-}
-
-/** GET /analytics/trends — overall series plus one per subject (or just the requested subject) */
-export interface TrendsData {
-  groupBy: TrendGroupBy;
-  series: TrendSeries[];
+export interface RawChapterAnalytics extends RawAnalyticsCounts {
+  chapterId: string;
+  chapterName: string;
+  completedAttempts: number;
+  totalQuestions: number;
 }

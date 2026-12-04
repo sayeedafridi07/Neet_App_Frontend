@@ -15,25 +15,26 @@ const AnswerBreakdownCard = ({ answers }: { answers: AnswerBreakdown }) => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const palette = answerColors(colors);
-  const total = answers.correct + answers.wrong + answers.skipped;
+  const total =
+    answers.correctAnswers + answers.wrongAnswers + answers.skippedAnswers;
 
   const rows = [
     {
       key: "correct",
       label: "Correct",
-      value: answers.correct,
+      value: answers.correctAnswers,
       color: palette.correct,
     },
     {
       key: "wrong",
       label: "Incorrect",
-      value: answers.wrong,
+      value: answers.wrongAnswers,
       color: palette.wrong,
     },
     {
       key: "skipped",
       label: "Skipped",
-      value: answers.skipped,
+      value: answers.skippedAnswers,
       color: colors.textMuted,
     },
   ];

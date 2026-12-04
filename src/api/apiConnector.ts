@@ -4,7 +4,7 @@ import axios, { isAxiosError } from "axios";
 import { queryClient } from "@/config/queryClient";
 import { useAuthStore } from "@/store/authStore";
 
-const ENABLE_API_LOGS = true;
+const ENABLE_API_LOGS = false;
 
 const axiosInstance = axios.create({
   baseURL: process.env.EXPO_PUBLIC_API_URL,

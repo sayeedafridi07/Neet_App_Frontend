@@ -49,18 +49,38 @@ export const getStatusStyle = (
   switch (status) {
     case QUIZ_ANSWER_STATUS.ANSWERED:
     case "CORRECT":
-      return { bg: colors.success, border: colors.success, text: colors.onPrimary };
+      return {
+        bg: colors.success,
+        border: colors.success,
+        text: colors.onPrimary,
+      };
     case QUIZ_ANSWER_STATUS.NOT_ANSWERED:
     case "WRONG":
       return { bg: colors.error, border: colors.error, text: colors.onPrimary };
     case QUIZ_ANSWER_STATUS.MARKED:
-      return { bg: colors.warning, border: colors.warning, text: colors.onPrimary };
+      return {
+        bg: colors.warning,
+        border: colors.warning,
+        text: colors.onPrimary,
+      };
     case QUIZ_ANSWER_STATUS.MARKED_AND_ANSWERED:
-      return { bg: ANSWERED_MARKED, border: ANSWERED_MARKED, text: colors.onPrimary };
+      return {
+        bg: ANSWERED_MARKED,
+        border: ANSWERED_MARKED,
+        text: colors.onPrimary,
+      };
     case "SKIPPED":
-      return { bg: colors.surface, border: colors.border, text: colors.textSecondary };
+      return {
+        bg: colors.surface,
+        border: colors.border,
+        text: colors.textSecondary,
+      };
     default: // NOT_VISITED
-      return { bg: colors.background, border: colors.border, text: colors.text };
+      return {
+        bg: colors.background,
+        border: colors.border,
+        text: colors.text,
+      };
   }
 };
 
@@ -111,21 +131,14 @@ const QuestionPalette = ({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={onClose}
-        />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.sheet}>
           <View style={styles.header}>
             <AppText variant="subtitle" style={styles.text}>
               {mode === "review" ? "Answers Palette" : "Question Palette"}
             </AppText>
-            <Pressable
-              onPress={onClose}
-              style={styles.closeBtn}
-              hitSlop={8}
-            >
-              <AppIcon name="X" size={20} color={colors.primary} />
+            <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={8}>
+              <AppIcon name="X" size={20} color={colors.onPrimary} />
             </Pressable>
           </View>
 
@@ -142,7 +155,10 @@ const QuestionPalette = ({
                     },
                   ]}
                 >
-                  <AppText variant="smallBold" style={{ color: item.style.text }}>
+                  <AppText
+                    variant="smallBold"
+                    style={{ color: item.style.text }}
+                  >
                     {counts[item.key] ?? 0}
                   </AppText>
                 </View>
@@ -219,7 +235,7 @@ const createStyles = (colors: Colors) =>
     closeBtn: {
       padding: Spacing.xs,
       borderRadius: Radius.full,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.primary,
     },
 
     legend: {

@@ -94,8 +94,8 @@ const SubjectPerformanceScreen = () => {
   const refresh = () => (classId ? refetchAll() : refetchClasses());
   const pullToRefresh = usePullToRefresh(refresh);
 
-  const summary = overview.data?.data;
-  const subject = chapters.data?.data?.subject;
+  const summary = overview.data;
+  const subject = chapters.data?.subject;
   const subjectName = subject?.name || params.name || "Subject";
   const coverageColor = subjectColor(subject?.slug || params.slug, colors);
   const subjectLevel = summary ? classifyPerformance(summary) : null;
@@ -180,7 +180,8 @@ const SubjectPerformanceScreen = () => {
                 )}
                 <SubjectSummaryCard summary={summary} level={subjectLevel} />
                 <TrendCard
-                  series={trends.data?.data?.series}
+                  points={trends.data}
+                  color={coverageColor}
                   groupBy={groupBy}
                   groupByOptions={GROUP_BY_FOR_PERIOD[period]}
                   onGroupByChange={setPreferredGroupBy}

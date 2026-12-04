@@ -2,7 +2,7 @@ import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import type { TrendGroupBy, TrendSeries } from "@/types";
+import type { TrendGroupBy, TrendPoint } from "@/types";
 import {
   formatBucketLabel,
   formatBucketTitle,
@@ -16,7 +16,7 @@ import AccuracyLineChart from "./charts/AccuracyLineChart";
 import AnswerCountsChart from "./charts/AnswerCountsChart";
 import { xScale } from "./charts/chartGeometry";
 import FilterChips from "./FilterChips";
-import { answerColors, subjectColor } from "./performanceColors";
+import { answerColors } from "./performanceColors";
 import SectionHeader from "./SectionHeader";
 import { Skeleton } from "./Skeleton";
 import { InlineError } from "./StateViews";
@@ -26,49 +26,44 @@ type Colors = ReturnType<typeof useTheme>["colors"];
 const TOOLTIP_WIDTH = 156;
 
 interface TrendCardProps {
-  series: TrendSeries[] | undefined;
+  points: TrendPoint[] | null | undefined;
+  /** Line colour; defaults to the primary colour */
+  color?: string;
   groupBy: TrendGroupBy;
   groupByOptions: TrendGroupBy[];
   onGroupByChange: (g: TrendGroupBy) => void;
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
-  /** Show Overall / subject chips (overview screen) */
-  showSeriesSwitch?: boolean;
 }
 
 /** Accuracy line + correct/incorrect bars sharing one selected bucket. */
 const TrendCard = ({
-  series,
+  points: data,
+  color,
   groupBy,
   groupByOptions,
   onGroupByChange,
   isLoading,
   isError,
   onRetry,
-  showSeriesSwitch = false,
 }: TrendCardProps) => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const palette = answerColors(colors);
   const [width, setWidth] = useState(0);
-  const [seriesKey, setSeriesKey] = useState("overall");
   const [selection, setSelection] = useState<{
     signature: string;
     index: number;
   } | null>(null);
 
-  const active =
-    series?.find((s) => s.key === seriesKey) ?? series?.[0] ?? undefined;
-  const points = active?.points ?? [];
+  const points = data ?? [];
   const values = points.map((p) => p.accuracy);
   const labels = points.map((p) => formatBucketLabel(p.date, groupBy));
-  const lineColor = active?.subject
-    ? subjectColor(active.subject.slug, colors)
-    : colors.primary;
+  const lineColor = color ?? colors.primary;
 
   // Selection resets whenever the plotted data changes
-  const signature = `${active?.key}|${groupBy}|${points[0]?.date}|${points.length}`;
+  const signature = `${groupBy}|${points[0]?.date}|${points.length}`;
   const selectedIndex =
     selection?.signature === signature ? selection.index : null;
   const onSelect = (index: number) => setSelection({ signature, index });
@@ -127,20 +122,6 @@ const TrendCard = ({
         }
       />
 
-      {showSeriesSwitch && series && series.length > 1 && (
-        <FilterChips
-          value={active?.key ?? "overall"}
-          onChange={setSeriesKey}
-          options={series.map((s) => ({
-            value: s.key,
-            label: s.subject?.name ?? "Overall",
-            color: s.subject
-              ? subjectColor(s.subject.slug, colors)
-              : colors.primary,
-          }))}
-        />
-      )}
-
       {groupByOptions.length > 1 && (
         <FilterChips
           value={groupBy}
@@ -153,13 +134,13 @@ const TrendCard = ({
       )}
 
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        {isError && !series ? (
+        {isError && !data ? (
           <InlineError
             message="Couldn't load your trend."
             onRetry={onRetry}
             style={styles.inlineError}
           />
-        ) : isLoading && !series ? (
+        ) : isLoading && !data ? (
           <Skeleton height={220} radius={Radius.md} />
         ) : !hasData ? (
           <View style={styles.noData}>
@@ -196,8 +177,8 @@ const TrendCard = ({
                       style={styles.tooltipSub}
                       numberOfLines={1}
                     >
-                      {formatCount(selected.correct)} correct ·{" "}
-                      {formatCount(selected.wrong)} wrong
+                      {formatCount(selected.correctAnswers)} correct ·{" "}
+                      {formatCount(selected.wrongAnswers)} wrong
                     </AppText>
                   )}
                 </View>

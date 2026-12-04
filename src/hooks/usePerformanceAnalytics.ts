@@ -4,16 +4,9 @@ import {
   getChaptersAnalytics,
   getSubjectsAnalytics,
 } from "@/api/analytics.api";
-import type {
-  AnalyticsParams,
-  ChapterAnalytics,
-  PerformanceLevel,
-  SubjectAnalytics,
-  TrendGroupBy,
-} from "@/types";
-import { classifyPerformance } from "@/utils/analytics";
+import type { AnalyticsParams, ApiResponse, TrendGroupBy } from "@/types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
 /** Analytics changes after every submitted attempt; keep it fresher than the 5 min default. */
 const STALE_TIME = 60 * 1000;
@@ -35,19 +28,14 @@ const normalise = (p: AnalyticsParams): AnalyticsParams => ({
   ...(p.chapterId ? { chapterId: p.chapterId } : {}),
 });
 
+/** Return just the payload, so screens can read `query.data` directly */
+const unwrap = <T,>(res: ApiResponse<T>) => res.data ?? undefined;
+
 const queryOptions = {
   staleTime: STALE_TIME,
   // Keep showing the last result while a new filter loads, instead of a skeleton flash
   placeholderData: keepPreviousData,
 } as const;
-
-export type SubjectPerformanceItem = SubjectAnalytics & {
-  level: PerformanceLevel;
-};
-
-export type ChapterPerformanceItem = ChapterAnalytics & {
-  level: PerformanceLevel;
-};
 
 /**
  * Performance overview: overview, subjects and trends load in parallel.
@@ -62,34 +50,28 @@ export const usePerformanceOverview = ({
   const overview = useQuery({
     queryKey: analyticsKeys.overview(params),
     queryFn: () => getAnalyticsOverview(params),
+    select: unwrap,
     ...queryOptions,
   });
   const subjects = useQuery({
     queryKey: analyticsKeys.subjects(params),
     queryFn: () => getSubjectsAnalytics(params),
+    select: unwrap,
     ...queryOptions,
   });
   const trends = useQuery({
     queryKey: analyticsKeys.trends({ ...params, groupBy }),
     queryFn: () => getAnalyticsTrends({ ...params, groupBy }),
+    select: unwrap,
     ...queryOptions,
   });
-
-  const subjectItems = useMemo<SubjectPerformanceItem[]>(
-    () =>
-      (subjects.data?.data?.subjects ?? []).map((s) => ({
-        ...s,
-        level: classifyPerformance(s),
-      })),
-    [subjects.data],
-  );
 
   const { refetch: r1 } = overview;
   const { refetch: r2 } = subjects;
   const { refetch: r3 } = trends;
   const refetchAll = useCallback(() => Promise.all([r1(), r2(), r3()]), [r1, r2, r3]);
 
-  return { overview, subjects, subjectItems, trends, refetchAll };
+  return { overview, subjects, trends, refetchAll };
 };
 
 /** Subject details: summary, chapters and the subject's trend. */
@@ -103,34 +85,29 @@ export const useSubjectPerformance = ({
   const overview = useQuery({
     queryKey: analyticsKeys.overview(params),
     queryFn: () => getAnalyticsOverview(params),
+    select: unwrap,
     enabled,
     ...queryOptions,
   });
   const chapters = useQuery({
     queryKey: analyticsKeys.chapters(params),
     queryFn: () => getChaptersAnalytics(params),
+    select: unwrap,
     enabled,
     ...queryOptions,
   });
   const trends = useQuery({
     queryKey: analyticsKeys.trends({ ...params, groupBy }),
     queryFn: () => getAnalyticsTrends({ ...params, groupBy }),
+    select: unwrap,
     enabled,
     ...queryOptions,
   });
-
-  const chapterItems = useMemo<ChapterPerformanceItem[]>(
-    () =>
-      [...(chapters.data?.data?.chapters ?? [])]
-        .sort((a, b) => a.chapter.order - b.chapter.order)
-        .map((c) => ({ ...c, level: classifyPerformance(c) })),
-    [chapters.data],
-  );
 
   const { refetch: r1 } = overview;
   const { refetch: r2 } = chapters;
   const { refetch: r3 } = trends;
   const refetchAll = useCallback(() => Promise.all([r1(), r2(), r3()]), [r1, r2, r3]);
 
-  return { overview, chapters, chapterItems, trends, refetchAll };
+  return { overview, chapters, trends, refetchAll };
 };

@@ -1,81 +1,91 @@
-import { Spacing } from "@/theme";
+import { AppText } from "@/components/ui/AppText";
+import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { AnalyticsOverview } from "@/types";
-import { formatCount, formatPercent } from "@/utils/analytics";
+import {
+  classifyPerformance,
+  formatCount,
+  formatPercent,
+} from "@/utils/analytics";
 import { StyleSheet, View } from "react-native";
-import MetricCard from "./MetricCard";
+import PerformanceBadge from "./PerformanceBadge";
+import { levelColor } from "./performanceColors";
 import ProgressBar from "./ProgressBar";
 
-/** 2×2 grid; accuracy gets the tinted, larger treatment. */
+type Colors = ReturnType<typeof useTheme>["colors"];
+
+/** Overall headline: accuracy, answer split, attempts and score. */
 const PerformanceSummaryGrid = ({
   overview,
 }: {
   overview: AnalyticsOverview;
 }) => {
   const { colors } = useTheme();
-  const { answers } = overview;
+  const styles = createStyles(colors);
+  const level = classifyPerformance(overview);
+  const rated = level !== "INSUFFICIENT_DATA" && level !== "NOT_STARTED";
+  const accent = rated ? levelColor(level, colors) : colors.text;
+
+  const footer = [
+    { label: "Total Practice", value: overview.completedAttempts },
+    { label: "Total score", value: overview.totalScore },
+  ];
 
   return (
-    <View style={styles.grid}>
-      <View style={styles.row}>
-        <MetricCard
-          emphasis
-          icon="Target"
-          label="Overall accuracy"
-          value={formatPercent(overview?.accuracy)}
-          caption={`${formatCount(answers.correct)} of ${formatCount(overview.questionsAttempted)} correct`}
-          footer={
-            <ProgressBar
-              value={overview.accuracy}
-              color={colors.primary}
-              style={styles.bar}
-            />
-          }
-        />
-        <MetricCard
-          icon="ListChecks"
-          label="Questions attempted"
-          value={formatCount(overview.questionsAttempted)}
-          caption={
-            answers.skipped > 0
-              ? `${formatCount(answers.skipped)} skipped`
-              : undefined
-          }
-          accent={colors.textSecondary}
-        />
+    <View style={styles.card}>
+      <View>
+        <View style={styles.top}>
+          <AppText variant="cardTitle" style={[styles.flex, styles.text]}>
+            Overall accuracy
+          </AppText>
+          <PerformanceBadge level={level} />
+        </View>
+        <AppText variant="display" style={{ color: accent }}>
+          {formatPercent(overview.accuracy)}
+        </AppText>
       </View>
-      <View style={styles.row}>
-        <MetricCard
-          icon="Layers"
-          label="Practice sets completed"
-          value={formatCount(overview.setsCompleted)}
-          caption={
-            overview.attemptsCompleted !== overview.setsCompleted
-              ? `${formatCount(overview.attemptsCompleted)} attempts`
-              : undefined
-          }
-          accent={colors.textSecondary}
-        />
-        <MetricCard
-          icon="Percent"
-          label="Score percentage"
-          value={formatPercent(overview.scorePercentage)}
-          caption={
-            overview.maxMarks > 0
-              ? `${formatCount(overview.marksObtained)} / ${formatCount(overview.maxMarks)} marks`
-              : undefined
-          }
-          accent={colors.textSecondary}
-        />
+
+      <ProgressBar
+        value={overview.accuracy}
+        color={rated ? accent : colors.textMuted}
+        height={8}
+      />
+
+      <View style={styles.footer}>
+        {footer.map((f) => (
+          <View key={f.label} style={styles.footerRow}>
+            <AppText variant="small" style={styles.secondary}>
+              {f.label}
+            </AppText>
+            <AppText variant="smallBold" style={styles.text}>
+              {formatCount(f.value)}
+            </AppText>
+          </View>
+        ))}
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  grid: { gap: Spacing.md },
-  row: { flexDirection: "row", gap: Spacing.md },
-  bar: { marginTop: Spacing.xs },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    card: {
+      borderRadius: Radius.lg,
+      padding: Spacing.lg,
+      gap: Spacing.md,
+      backgroundColor: colors.surface,
+    },
+    text: { color: colors.text },
+    secondary: { color: colors.textSecondary },
+    top: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
+    flex: { flex: 1 },
+    footer: {
+      gap: Spacing.sm,
+      paddingTop: Spacing.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    footerRow: { flexDirection: "row", justifyContent: "space-between" },
+  });
 
 export default PerformanceSummaryGrid;

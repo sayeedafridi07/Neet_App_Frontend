@@ -1,3 +1,5 @@
+import AnswerBreakdownCard from "@/components/core/performance/AnswerBreakdownCard";
+import ProgressBar from "@/components/core/performance/ProgressBar";
 import { AppButton } from "@/components/ui/AppButton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
@@ -5,6 +7,7 @@ import AppTopBar from "@/components/ui/AppTopBar";
 import { useQuizResult } from "@/hooks/useQuizResult";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
+import { formatPercent } from "@/utils/analytics";
 import { formatTotalDuration } from "@/utils/duration";
 import { router, useLocalSearchParams } from "expo-router";
 import {
@@ -88,7 +91,6 @@ const QuizResultScreen = () => {
 
   const { quiz, correctCount, wrongCount, skippedCount } = summary;
   const score = summary.score ?? 0;
-  const total = quiz.totalQuestions || 1;
   const percent = quiz.totalMarks > 0 ? (score / quiz.totalMarks) * 100 : 0;
   const attempted = correctCount + wrongCount;
   const accuracy = attempted > 0 ? (correctCount / attempted) * 100 : 0;
@@ -100,46 +102,6 @@ const QuizResultScreen = () => {
         ? colors.warning
         : colors.error;
 
-  const segments = [
-    {
-      key: "correct",
-      label: "Correct",
-      count: correctCount,
-      color: colors.success,
-    },
-    { key: "wrong", label: "Wrong", count: wrongCount, color: colors.error },
-    {
-      key: "skipped",
-      label: "Skipped",
-      count: skippedCount,
-      color: colors.warning,
-    },
-  ];
-
-  const details = [
-    { label: "Total questions", value: quiz.totalQuestions },
-    { label: "Attempted", value: attempted },
-    {
-      label: "Accuracy",
-      value: `${accuracy.toFixed(1)}%`,
-    },
-    {
-      label: "Marking",
-      value: `+${quiz.markingScheme.correct} / ${quiz.markingScheme.wrong} / ${quiz.markingScheme.skipped}`,
-    },
-    {
-      label: "Time taken",
-      value:
-        summary.timeTakenSeconds != null
-          ? formatTotalDuration(summary.timeTakenSeconds)
-          : "—",
-    },
-    {
-      label: "Submission",
-      value: summary.status === "SUBMITTED" ? "Manual" : "Auto (time up)",
-    },
-  ];
-
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <AppTopBar title="Result" onBackPress={() => router.back()} />
@@ -148,97 +110,86 @@ const QuizResultScreen = () => {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Animated.View
-          entering={ZoomIn.springify()}
-          style={[styles.badge, { backgroundColor: verdictColor }]}
-        >
-          <AppIcon name={verdict.icon} size={44} color={colors.onPrimary} />
-        </Animated.View>
-
-        <AppText variant="title" style={styles.title}>
-          {verdict.title}
-        </AppText>
-        <AppText variant="small" style={styles.subtitle}>
-          {verdict.subtitle}
-        </AppText>
-
-        <Animated.View
-          entering={FadeInDown.delay(100)}
-          style={styles.scoreCard}
-        >
-          <AppText variant="bodyMedium" style={styles.text}>
-            {quiz.title}
-          </AppText>
-          <View style={styles.scoreRow}>
-            <AppText style={styles.scoreNumber}>{score}</AppText>
-            <AppText variant="subtitle" style={styles.muted}>
-              {" "}
-              / {quiz.totalMarks}
+        {/* Verdict */}
+        <Animated.View entering={FadeInDown} style={styles.hero}>
+          <Animated.View
+            entering={ZoomIn.springify()}
+            style={[styles.badge, { backgroundColor: `${verdictColor}22` }]}
+          >
+            <AppIcon name={verdict.icon} size={28} color={verdictColor} />
+          </Animated.View>
+          <View style={styles.flex}>
+            <AppText variant="cardTitle" style={styles.text}>
+              {verdict.title}
+            </AppText>
+            <AppText variant="small" style={styles.muted}>
+              {verdict.subtitle}
             </AppText>
           </View>
-          <AppText variant="caption" style={styles.muted}>
-            {percent.toFixed(1)}% score
-          </AppText>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(200)}>
-          <AppText variant="overline" style={styles.sectionTitle}>
-            Breakdown
-          </AppText>
-          <View style={styles.card}>
-            <View style={styles.barTrack}>
-              {segments.map((s) =>
-                s.count > 0 ? (
-                  <View
-                    key={s.key}
-                    style={{
-                      width: `${(s.count / total) * 100}%`,
-                      backgroundColor: s.color,
-                    }}
-                  />
-                ) : null,
-              )}
-            </View>
-            <View style={styles.legendRow}>
-              {segments.map((s) => (
-                <View key={s.key} style={styles.legendItem}>
-                  <View
-                    style={[styles.legendDot, { backgroundColor: s.color }]}
-                  />
-                  <AppText variant="caption" style={styles.text}>
-                    {s.label}
-                  </AppText>
-                  <AppText variant="smallBold" style={styles.text}>
-                    {s.count}
-                  </AppText>
-                </View>
-              ))}
+        {/* Score — same layout as the analysis overall-accuracy card */}
+        <Animated.View entering={FadeInDown.delay(100)} style={styles.card}>
+          <View style={styles.titleRow}>
+            <AppText
+              variant="cardTitle"
+              style={[styles.flex, styles.text]}
+              numberOfLines={1}
+            >
+              {quiz.title}
+            </AppText>
+            <View
+              style={[styles.pill, { backgroundColor: `${verdictColor}1F` }]}
+            >
+              <AppText variant="caption" style={{ color: verdictColor }}>
+                {formatPercent(percent)}
+              </AppText>
             </View>
           </View>
-        </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(300)}>
-          <AppText variant="overline" style={styles.sectionTitle}>
-            Details
-          </AppText>
-          <View style={styles.detailCard}>
-            {details.map((d, i) => (
-              <View
-                key={d.label}
-                style={[
-                  styles.statRow,
-                  i === details.length - 1 && styles.statRowLast,
-                ]}
-              >
-                <AppText variant="small" style={styles.text}>
-                  {d.label}
+          <View style={styles.scoreRow}>
+            <AppText variant="display" style={{ color: verdictColor }}>
+              {score}
+            </AppText>
+            <AppText variant="subtitle" style={styles.muted}>
+              / {quiz.totalMarks} marks
+            </AppText>
+          </View>
+
+          <ProgressBar value={percent} color={verdictColor} height={8} />
+
+          <View style={styles.divider}>
+            {[
+              { label: "Accuracy", value: formatPercent(accuracy) },
+              { label: "Attempted", value: `${attempted} / ${quiz.totalQuestions}` },
+              {
+                label: "Time taken",
+                value:
+                  summary.timeTakenSeconds != null
+                    ? formatTotalDuration(summary.timeTakenSeconds)
+                    : "—",
+              },
+            ].map((r) => (
+              <View key={r.label} style={styles.row}>
+                <AppText variant="small" style={styles.muted}>
+                  {r.label}
                 </AppText>
                 <AppText variant="smallBold" style={styles.text}>
-                  {d.value}
+                  {r.value}
                 </AppText>
               </View>
             ))}
           </View>
+        </Animated.View>
+
+        <Animated.View entering={FadeInDown.delay(200)}>
+          <AnswerBreakdownCard
+            answers={{
+              correctAnswers: correctCount,
+              wrongAnswers: wrongCount,
+              skippedAnswers: skippedCount,
+            }}
+          />
         </Animated.View>
 
         <AppText variant="caption" style={styles.meta}>
@@ -286,88 +237,44 @@ const createStyles = (colors: Colors) =>
     empty: { alignItems: "center", marginTop: Spacing.xl },
     text: { color: colors.text },
     muted: { color: colors.textSecondary },
+    flex: { flex: 1 },
     content: {
+      gap: Spacing.lg,
       paddingHorizontal: Spacing.lg,
       paddingTop: Spacing.lg,
       paddingBottom: Spacing.section,
     },
 
+    hero: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
     badge: {
-      alignSelf: "center",
-      width: 88,
-      height: 88,
-      borderRadius: Radius.full,
+      width: 56,
+      height: 56,
+      borderRadius: Radius.md,
       alignItems: "center",
       justifyContent: "center",
-      marginBottom: Spacing.lg,
-    },
-    title: { color: colors.text, textAlign: "center" },
-    subtitle: {
-      color: colors.textSecondary,
-      textAlign: "center",
-      marginTop: Spacing.xs,
     },
 
-    scoreCard: {
-      alignItems: "center",
-      gap: Spacing.xs,
-      marginTop: Spacing.xl,
-      padding: Spacing.lg,
-      borderRadius: Radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    scoreRow: { flexDirection: "row", alignItems: "baseline" },
-    scoreNumber: {
-      fontSize: 52,
-      lineHeight: 60,
-      fontWeight: "700",
-      color: colors.primary,
-    },
-
-    sectionTitle: {
-      color: colors.textSecondary,
-      marginTop: Spacing.xxl,
-      marginBottom: Spacing.sm,
-    },
     card: {
       gap: Spacing.md,
       padding: Spacing.lg,
-      borderRadius: Radius.md,
+      borderRadius: Radius.lg,
       backgroundColor: colors.surface,
     },
-    barTrack: {
-      flexDirection: "row",
-      height: 8,
+    titleRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
+    pill: {
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: Spacing.xs,
       borderRadius: Radius.full,
-      overflow: "hidden",
-      backgroundColor: colors.border,
     },
-    legendRow: { flexDirection: "row", justifyContent: "space-between" },
-    legendItem: { flexDirection: "row", alignItems: "center", gap: Spacing.xs },
-    legendDot: { width: 8, height: 8, borderRadius: Radius.full },
-
-    detailCard: {
-      borderRadius: Radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      overflow: "hidden",
+    scoreRow: { flexDirection: "row", alignItems: "baseline", gap: Spacing.sm },
+    divider: {
+      gap: Spacing.sm,
+      paddingTop: Spacing.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
     },
-    statRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingVertical: Spacing.md,
-      paddingHorizontal: Spacing.lg,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: colors.border,
-    },
-    statRowLast: { borderBottomWidth: 0 },
-    meta: {
-      color: colors.textMuted,
-      textAlign: "center",
-      marginTop: Spacing.md,
-    },
+    row: { flexDirection: "row", justifyContent: "space-between" },
+    meta: { color: colors.textMuted, textAlign: "center" },
 
     footer: {
       flexDirection: "row",
