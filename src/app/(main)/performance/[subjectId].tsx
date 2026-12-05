@@ -21,14 +21,16 @@ import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
 import { AppText } from "@/components/ui/AppText";
 import AppTopBar from "@/components/ui/AppTopBar";
 import { useClasses } from "@/hooks/useClasses";
-import {
-  useSubjectPerformance,
-  type ChapterPerformanceItem,
-} from "@/hooks/usePerformanceAnalytics";
+import { useSubjectPerformance } from "@/hooks/usePerformanceAnalytics";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import type { AnalyticsPeriod, PerformanceLevel, TrendGroupBy } from "@/types";
+import type {
+  AnalyticsPeriod,
+  ChapterAnalytics,
+  PerformanceLevel,
+  TrendGroupBy,
+} from "@/types";
 import {
   classifyPerformance,
   GROUP_BY_FOR_PERIOD,
@@ -89,35 +91,42 @@ const SubjectPerformanceScreen = () => {
     classes.find((c) => c.id === selectedClassId)?.id ?? classes[0]?.id;
   const classOptions = classes.map((c) => ({ label: c.name, value: c.id }));
 
-  const { overview, chapters, chapterItems, trends, refetchAll } =
-    useSubjectPerformance({ subjectId, classId, period, groupBy });
+  const { overview, chapters, trends, refetchAll } = useSubjectPerformance({
+    subjectId,
+    classId,
+    period,
+    groupBy,
+  });
   const refresh = () => (classId ? refetchAll() : refetchClasses());
   const pullToRefresh = usePullToRefresh(refresh);
 
-  const summary = overview.data;
-  const subject = chapters.data?.subject;
-  const subjectName = subject?.name || params.name || "Subject";
-  const coverageColor = subjectColor(subject?.slug || params.slug, colors);
+  const { data: summary } = overview;
+  const { data: chapterList = [] } = chapters;
+  const subjectName = params.name || "Subject";
+  const subjectTint = subjectColor(params.slug, colors);
   const subjectLevel = summary ? classifyPerformance(summary) : null;
   const notPractised =
     !!summary &&
-    summary.attemptsCompleted === 0 &&
-    summary.questionsAttempted === 0;
+    summary.completedAttempts === 0 &&
+    summary.attemptedQuestions === 0;
   const isUpdating = overview.isPlaceholderData || chapters.isPlaceholderData;
 
-  const counts = chapterItems.reduce<Partial<Record<PerformanceLevel, number>>>(
-    (acc, c) => ({ ...acc, [c.level]: (acc[c.level] ?? 0) + 1 }),
+  const counts = chapterList.reduce<Partial<Record<PerformanceLevel, number>>>(
+    (acc, c) => {
+      const level = classifyPerformance(c);
+      return { ...acc, [level]: (acc[level] ?? 0) + 1 };
+    },
     {},
   );
   const filterOptions = CHAPTER_FILTERS.map((f) => ({
     ...f,
-    count: f.value === "ALL" ? chapterItems.length : (counts[f.value] ?? 0),
+    count: f.value === "ALL" ? chapterList.length : (counts[f.value] ?? 0),
     color: f.value === "ALL" ? undefined : levelColor(f.value, colors),
   }));
   const visibleChapters =
     chapterFilter === "ALL"
-      ? chapterItems
-      : chapterItems.filter((c) => c.level === chapterFilter);
+      ? chapterList
+      : chapterList.filter((c) => classifyPerformance(c) === chapterFilter);
 
   const startPractising = () =>
     router.push({ pathname: "/mcq-practice", params: { subjectId } });
@@ -172,7 +181,7 @@ const SubjectPerformanceScreen = () => {
               />
             ) : (
               <>
-                {summary.questionsAttempted <
+                {summary.attemptedQuestions <
                   PERFORMANCE_THRESHOLDS.minAnswered && (
                   <InfoBanner
                     message={`Answer at least ${PERFORMANCE_THRESHOLDS.minAnswered} questions in ${subjectName} to get a performance rating.`}
@@ -181,7 +190,7 @@ const SubjectPerformanceScreen = () => {
                 <SubjectSummaryCard summary={summary} level={subjectLevel} />
                 <TrendCard
                   points={trends.data}
-                  color={coverageColor}
+                  color={subjectTint}
                   groupBy={groupBy}
                   groupByOptions={GROUP_BY_FOR_PERIOD[period]}
                   onGroupByChange={setPreferredGroupBy}
@@ -200,10 +209,10 @@ const SubjectPerformanceScreen = () => {
 
           <SectionHeader
             title="Chapter-wise performance"
-            subtitle="Accuracy shows how well you answer. Coverage shows how much of the question bank you've attempted."
+            subtitle="How well you answer in each chapter you've practised"
             style={styles.chapterHeader}
           />
-          {chapterItems.length > 0 && (
+          {chapterList.length > 0 && (
             <FilterChips
               options={filterOptions}
               value={chapterFilter}
@@ -232,7 +241,7 @@ const SubjectPerformanceScreen = () => {
           onRetry={() => chapters.refetch()}
         />
       );
-    if (chapterItems.length > 0)
+    if (chapterList.length > 0)
       return (
         <View style={styles.noResults}>
           <AppText variant="small" style={styles.muted}>
@@ -262,10 +271,8 @@ const SubjectPerformanceScreen = () => {
       <AppTopBar title={subjectName} />
       <FlatList
         data={firstLoad ? [] : visibleChapters}
-        keyExtractor={(item: ChapterPerformanceItem) => item.chapter.id}
-        renderItem={({ item }) => (
-          <ChapterPerformanceCard item={item} coverageColor={coverageColor} />
-        )}
+        keyExtractor={(item: ChapterAnalytics) => item.chapterId}
+        renderItem={({ item }) => <ChapterPerformanceCard item={item} />}
         ListHeaderComponent={header}
         ListEmptyComponent={renderEmpty()}
         contentContainerStyle={styles.list}
@@ -292,7 +299,7 @@ const createStyles = (colors: Colors) =>
       paddingTop: Spacing.sm,
       marginBottom: Spacing.xs,
     },
-    sections: { gap: Spacing.lg },
+    sections: { gap: Spacing.lg, paddingTop: Spacing.md },
     updating: { opacity: 0.6 },
     chapterHeader: { marginTop: Spacing.sm },
     noResults: {

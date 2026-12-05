@@ -1,8 +1,8 @@
 import type {
   AnalyticsOverview,
   AnalyticsParams,
+  ChapterAnalytics,
   ApiResponse,
-  RawChapterAnalytics,
   SubjectAnalytics,
   TrendParams,
   TrendPoint,
@@ -40,7 +40,7 @@ export const getSubjectsAnalytics = async (
 /** Requires subjectId and classId */
 export const getChaptersAnalytics = async (
   params: AnalyticsParams,
-): Promise<ApiResponse<RawChapterAnalytics[]>> => {
+): Promise<ApiResponse<ChapterAnalytics[]>> => {
   const { data } = await apiConnector({
     method: "GET",
     url: CHAPTERS_API,

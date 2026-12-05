@@ -15,41 +15,46 @@ interface Props {
   level: PerformanceLevel;
 }
 
-/** Subject headline: accuracy, answer split and completed attempts. */
+/** Subject headline: accuracy, attempts and score. */
 const SubjectSummaryCard = ({ summary, level }: Props) => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
-  const palette = answerColors(colors);
   const rated = level !== "INSUFFICIENT_DATA" && level !== "NOT_STARTED";
   const accent = rated ? levelColor(level, colors) : colors.text;
 
-  const stats = [
-    { label: "Attempted", value: summary.questionsAttempted, color: undefined },
+  const palette = answerColors(colors);
+  const breakdown = [
     {
-      label: "Correct",
-      value: summary.answers.correct,
-      color: palette.correct,
+      label: "Attempted",
+      value: summary.attemptedQuestions,
+      color: undefined as string | undefined,
     },
-    { label: "Incorrect", value: summary.answers.wrong, color: palette.wrong },
+    { label: "Correct", value: summary.correctAnswers, color: palette.correct },
+    { label: "Incorrect", value: summary.wrongAnswers, color: palette.wrong },
     {
       label: "Skipped",
-      value: summary.answers.skipped,
+      value: summary.skippedAnswers,
       color: colors.textMuted,
     },
   ];
 
+  const footer = [
+    { label: "Total Practice", value: summary.completedAttempts },
+    { label: "Total score", value: summary.totalScore },
+  ];
+
   return (
     <View style={styles.card}>
-      <View style={styles.top}>
-        <View style={styles.flex}>
-          <AppText variant="caption" style={styles.secondary}>
+      <View>
+        <View style={styles.top}>
+          <AppText variant="cardTitle" style={[styles.flex, styles.text]}>
             Subject accuracy
           </AppText>
-          <AppText variant="display" style={{ color: accent }}>
-            {formatPercent(summary.accuracy)}
-          </AppText>
+          <PerformanceBadge level={level} />
         </View>
-        <PerformanceBadge level={level} />
+        <AppText variant="display" style={{ color: accent }}>
+          {formatPercent(summary.accuracy)}
+        </AppText>
       </View>
 
       <ProgressBar
@@ -59,30 +64,34 @@ const SubjectSummaryCard = ({ summary, level }: Props) => {
       />
 
       <View style={styles.stats}>
-        {stats.map((s) => (
-          <View key={s.label} style={styles.stat}>
+        {breakdown.map((b) => (
+          <View key={b.label} style={styles.stat}>
             <View style={styles.statLabel}>
-              {s.color && (
-                <View style={[styles.dot, { backgroundColor: s.color }]} />
+              {b.color && (
+                <View style={[styles.dot, { backgroundColor: b.color }]} />
               )}
               <AppText variant="caption" style={styles.secondary}>
-                {s.label}
+                {b.label}
               </AppText>
             </View>
             <AppText variant="bodyMedium" style={styles.text}>
-              {formatCount(s.value)}
+              {formatCount(b.value)}
             </AppText>
           </View>
         ))}
       </View>
 
       <View style={styles.footer}>
-        <AppText variant="small" style={styles.secondary}>
-          Practice attempts completed
-        </AppText>
-        <AppText variant="smallBold" style={styles.text}>
-          {formatCount(summary.attemptsCompleted)}
-        </AppText>
+        {footer.map((f) => (
+          <View key={f.label} style={styles.footerRow}>
+            <AppText variant="small" style={styles.secondary}>
+              {f.label}
+            </AppText>
+            <AppText variant="smallBold" style={styles.text}>
+              {formatCount(f.value)}
+            </AppText>
+          </View>
+        ))}
       </View>
     </View>
   );
@@ -94,23 +103,25 @@ const createStyles = (colors: Colors) =>
       borderRadius: Radius.lg,
       padding: Spacing.lg,
       gap: Spacing.md,
-      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderBottomWidth: 4,
+      borderColor: colors.border,
     },
     text: { color: colors.text },
     secondary: { color: colors.textSecondary },
-    top: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.md },
+    top: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
     flex: { flex: 1 },
     stats: { flexDirection: "row", justifyContent: "space-between" },
     stat: { gap: Spacing.xxs },
     statLabel: { flexDirection: "row", alignItems: "center", gap: Spacing.xs },
     dot: { width: 6, height: 6, borderRadius: Radius.full },
     footer: {
-      flexDirection: "row",
-      justifyContent: "space-between",
+      gap: Spacing.sm,
       paddingTop: Spacing.md,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
     },
+    footerRow: { flexDirection: "row", justifyContent: "space-between" },
   });
 
 export default SubjectSummaryCard;

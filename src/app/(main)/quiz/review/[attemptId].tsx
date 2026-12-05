@@ -442,7 +442,9 @@ const createStyles = (colors: Colors) =>
     card: {
       padding: Spacing.lg,
       borderRadius: Radius.lg,
-      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderBottomWidth: 4,
+      borderColor: colors.border,
     },
     header: { gap: Spacing.md, marginBottom: Spacing.xs },
     titleRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md },

@@ -70,7 +70,7 @@ const FilterChips = <T extends string>({
             </AppText>
             {ops.count !== undefined && (
               <AppText
-                variant="caption"
+                variant="smallBold"
                 style={selected ? styles.countSelected : styles.count}
               >
                 {ops.count}
@@ -99,8 +99,8 @@ const createStyles = (colors: Colors) =>
     chipSelected: { backgroundColor: colors.primary },
     label: { color: colors.primary },
     labelSelected: { color: colors.onPrimary },
-    count: { color: colors.textMuted },
-    countSelected: { color: colors.background, opacity: 0.75 },
+    count: { color: colors.primary },
+    countSelected: { color: colors.onPrimary },
     dot: { width: 8, height: 8, borderRadius: Radius.full },
     pressed: { opacity: 0.75 },
   });

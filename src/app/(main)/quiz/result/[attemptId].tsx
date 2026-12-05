@@ -161,7 +161,10 @@ const QuizResultScreen = () => {
           <View style={styles.divider}>
             {[
               { label: "Accuracy", value: formatPercent(accuracy) },
-              { label: "Attempted", value: `${attempted} / ${quiz.totalQuestions}` },
+              {
+                label: "Attempted",
+                value: `${attempted} / ${quiz.totalQuestions}`,
+              },
               {
                 label: "Time taken",
                 value:
@@ -258,7 +261,9 @@ const createStyles = (colors: Colors) =>
       gap: Spacing.md,
       padding: Spacing.lg,
       borderRadius: Radius.lg,
-      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderBottomWidth: 4,
+      borderColor: colors.border,
     },
     titleRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
     pill: {

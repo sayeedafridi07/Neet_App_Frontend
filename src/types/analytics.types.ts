@@ -50,12 +50,6 @@ export interface AnalyticsOverview {
   totalScore: number;
 }
 
-export interface AnalyticsSubjectRef {
-  id: string;
-  name: string;
-  slug: string;
-}
-
 /** GET /analytics/subjects — one row per subject */
 export interface SubjectAnalytics {
   subjectId: string;
@@ -68,47 +62,19 @@ export interface SubjectAnalytics {
   accuracy: number | null;
 }
 
-export interface ChapterAnalytics {
-  chapter: { id: string; name: string; order: number };
-  answers: AnswerBreakdown;
-  questionsAttempted: number;
-  accuracy: number | null;
-  /** Distinct questions answered from the current question bank */
-  uniqueQuestionsAnswered: number;
+/** GET /analytics/chapters — one row per practised chapter */
+export interface ChapterAnalytics extends AnswerBreakdown {
+  chapterId: string;
+  chapterName: string;
+  completedAttempts: number;
   totalQuestions: number;
-  coverage: number;
-  attemptsCompleted: number;
-  setsCompleted: number;
-  totalSets: number;
-}
-
-/** GET /analytics/chapters — every chapter of the subject + class, started or not */
-export interface ChaptersAnalyticsData {
-  subject: AnalyticsSubjectRef;
-  chapters: ChapterAnalytics[];
+  attemptedQuestions: number;
+  /** null when nothing answered */
+  accuracy: number | null;
 }
 
 /** GET /analytics/trends — one row per bucket */
 export interface TrendPoint extends AnalyticsOverview {
   /** ISO date of the bucket start */
   date: string;
-}
-
-// ─── Raw backend responses ──────────────────────────────────────────────────
-// The backend returns flat counters; usePerformanceAnalytics maps them onto
-// the UI types above.
-
-export interface RawAnalyticsCounts {
-  attemptedQuestions: number;
-  correctAnswers: number;
-  wrongAnswers: number;
-  skippedAnswers: number;
-  accuracy: number | null;
-}
-
-export interface RawChapterAnalytics extends RawAnalyticsCounts {
-  chapterId: string;
-  chapterName: string;
-  completedAttempts: number;
-  totalQuestions: number;
 }
