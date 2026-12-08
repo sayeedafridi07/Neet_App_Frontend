@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "GemiNeet",
+    "name": "Gemi Neet",
     "slug": "gemineet",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "in.gemineet.app"
+      "bundleIdentifier": "in.gemineet"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "in.gemineet.app",
+      "package": "in.gemineet",
       "softwareKeyboardLayoutMode": "pan"
     },
     "web": {
@@ -36,7 +36,9 @@
           "imageWidth": 76
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      "expo-image",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

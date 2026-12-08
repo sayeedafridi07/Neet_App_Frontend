@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "775575779553",
+    "project_id": "gemineet-e2f5f",
+    "storage_bucket": "gemineet-e2f5f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:775575779553:android:f929b52fcdca3636e91fa0",
+        "android_client_info": {
+          "package_name": "in.gemineet"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC59VLDixVha_Yo4oEAx8i9OMEDb79LkCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
