@@ -16,6 +16,8 @@ interface AudioLectureCardProps {
   active?: boolean;
   /** Premium content: lock icon replaces the duration */
   locked?: boolean;
+  /** Hide the duration and speaker icon (keywords are flash cards, not audio) */
+  hideDuration?: boolean;
 }
 
 const AudioLectureCard = ({
@@ -23,6 +25,7 @@ const AudioLectureCard = ({
   onPress,
   active = false,
   locked = false,
+  hideDuration = false,
 }: AudioLectureCardProps) => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -60,7 +63,7 @@ const AudioLectureCard = ({
         <View style={styles.lock}>
           <AppIcon name="Lock" size={16} color={colors.textSecondary} />
         </View>
-      ) : active ? (
+      ) : hideDuration ? null : active ? (
         <AppIcon name="Volume2" size={18} color={colors.primary} />
       ) : (
         <AppText variant="small" style={styles.duration}>

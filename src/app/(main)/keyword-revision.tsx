@@ -13,7 +13,6 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { AudioLecture } from "@/types";
-import { formatTotalDuration } from "@/utils/duration";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { Fragment, useMemo } from "react";
@@ -71,10 +70,6 @@ const KeywordRevisionScreen = () => {
       (response?.data ?? []).map((chapter) => ({
         key: chapter.id,
         title: chapter.name,
-        duration: chapter.keywordRevisions.reduce(
-          (sum, k) => sum + k.duration,
-          0,
-        ),
         data: chapter.keywordRevisions,
       })),
     [response],
@@ -101,8 +96,7 @@ const KeywordRevisionScreen = () => {
         </AppText>
         <AppText variant="caption" style={styles.headerMeta}>
           {chapter.data.length}{" "}
-          {chapter.data.length === 1 ? "keyword" : "keywords"} •{" "}
-          {formatTotalDuration(chapter.duration)}
+          {chapter.data.length === 1 ? "keyword" : "keywords"}
         </AppText>
       </View>
       <View style={styles.headerDivider} />
@@ -113,6 +107,7 @@ const KeywordRevisionScreen = () => {
             <AudioLectureCard
               lecture={lecture}
               locked={isLocked}
+              hideDuration
               onPress={(l) =>
                 isLocked
                   ? router.push("/subscription")

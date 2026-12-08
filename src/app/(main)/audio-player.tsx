@@ -60,6 +60,7 @@ const AudioPlayerScreen = () => {
   }, [params.playlist]);
 
   const source = params.source === "keyword" ? "keyword" : "lecture";
+  const isKeyword = source === "keyword";
 
   // Position in the playlist; -1 when the lecture isn't part of one
   const [index, setIndex] = useState(() =>
@@ -81,15 +82,14 @@ const AudioPlayerScreen = () => {
     seekTo,
     cycleRate,
     toggleMute,
-  } = useAudioPlayer(lecture);
+    // Keywords behave like flash cards: no audio playback
+  } = useAudioPlayer(isKeyword ? null : lecture);
 
   // No lecture passed (e.g. deep link) → go back
   useEffect(() => {
     if (!lecture) close();
   }, [lecture]);
   if (!lecture) return null;
-
-  const isKeyword = source === "keyword";
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
@@ -136,7 +136,10 @@ const AudioPlayerScreen = () => {
             >
               <AppText
                 variant="heading"
-                style={[styles.keywordTitle, getKeywordTitleSize(lecture.title)]}
+                style={[
+                  styles.keywordTitle,
+                  getKeywordTitleSize(lecture.title),
+                ]}
               >
                 {lecture.title}
               </AppText>
@@ -157,104 +160,124 @@ const AudioPlayerScreen = () => {
           )}
         </View>
 
-        {/* Seek */}
-        <SeekBar position={position} duration={duration} onSeek={seekTo} />
+        {/* Seek + controls (hidden for keywords, which are flash cards) */}
+        {!isKeyword && (
+          <>
+            <SeekBar position={position} duration={duration} onSeek={seekTo} />
 
-        {/* Controls */}
-        <View style={styles.controls}>
-          <Pressable onPress={cycleRate} hitSlop={8} style={styles.iconBtn}>
-            <AppText variant="smallBold" style={styles.secondaryText}>
-              {rate}x
-            </AppText>
-          </Pressable>
+            {/* Controls */}
+            <View style={styles.controls}>
+              <Pressable onPress={cycleRate} hitSlop={8} style={styles.iconBtn}>
+                <AppText variant="smallBold" style={styles.secondaryText}>
+                  {rate}x
+                </AppText>
+              </Pressable>
 
-          {isKeyword ? (
-            <Pressable
-              onPress={() => setIndex((i) => i - 1)}
-              disabled={!hasPrev}
-              hitSlop={8}
-              style={[styles.iconBtn, !hasPrev && styles.disabled]}
-            >
-              <AppIcon
-                name="SkipBack"
-                size={26}
-                color={colors.textSecondary}
-                fill={colors.textSecondary}
-              />
-            </Pressable>
-          ) : (
-            <Pressable
-              onPress={() => skip(-SKIP_SECONDS)}
-              hitSlop={8}
-              style={styles.iconBtn}
-            >
-              <AppIcon
-                name="RotateCcw"
-                size={26}
-                color={colors.textSecondary}
-              />
-            </Pressable>
-          )}
+              {isKeyword ? (
+                <Pressable
+                  onPress={() => setIndex((i) => i - 1)}
+                  disabled={!hasPrev}
+                  hitSlop={8}
+                  style={[styles.iconBtn, !hasPrev && styles.disabled]}
+                >
+                  <AppIcon
+                    name="SkipBack"
+                    size={26}
+                    color={colors.textSecondary}
+                    fill={colors.textSecondary}
+                  />
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={() => skip(-SKIP_SECONDS)}
+                  hitSlop={8}
+                  style={styles.iconBtn}
+                >
+                  <AppIcon
+                    name="RotateCcw"
+                    size={26}
+                    color={colors.textSecondary}
+                  />
+                </Pressable>
+              )}
 
-          <Pressable
-            onPress={togglePlay}
-            style={({ pressed }) => [
-              styles.playBtn,
-              pressed && { transform: [{ scale: 0.95 }] },
-            ]}
-          >
-            {isBuffering ? (
-              <ActivityIndicator color={colors.onPrimary} />
-            ) : isPlaying ? (
-              <AppIcon
-                name="Pause"
-                size={26}
-                color={colors.onPrimary}
-                fill={colors.onPrimary}
-              />
-            ) : (
-              <AppIcon
-                name="Play"
-                size={26}
-                color={colors.onPrimary}
-                fill={colors.onPrimary}
-                style={{ marginLeft: 3 }}
-              />
-            )}
-          </Pressable>
+              <Pressable
+                onPress={togglePlay}
+                style={({ pressed }) => [
+                  styles.playBtn,
+                  pressed && { transform: [{ scale: 0.95 }] },
+                ]}
+              >
+                {isBuffering ? (
+                  <ActivityIndicator color={colors.onPrimary} />
+                ) : isPlaying ? (
+                  <AppIcon
+                    name="Pause"
+                    size={26}
+                    color={colors.onPrimary}
+                    fill={colors.onPrimary}
+                  />
+                ) : (
+                  <AppIcon
+                    name="Play"
+                    size={26}
+                    color={colors.onPrimary}
+                    fill={colors.onPrimary}
+                    style={{ marginLeft: 3 }}
+                  />
+                )}
+              </Pressable>
 
-          {isKeyword ? (
-            <Pressable
-              onPress={() => setIndex((i) => i + 1)}
-              disabled={!hasNext}
-              hitSlop={8}
-              style={[styles.iconBtn, !hasNext && styles.disabled]}
-            >
-              <AppIcon
-                name="SkipForward"
-                size={26}
-                color={colors.textSecondary}
-                fill={colors.textSecondary}
-              />
-            </Pressable>
-          ) : (
-            <Pressable
-              onPress={() => skip(SKIP_SECONDS)}
-              hitSlop={8}
-              style={styles.iconBtn}
-            >
-              <AppIcon name="RotateCw" size={26} color={colors.textSecondary} />
-            </Pressable>
-          )}
+              {isKeyword ? (
+                <Pressable
+                  onPress={() => setIndex((i) => i + 1)}
+                  disabled={!hasNext}
+                  hitSlop={8}
+                  style={[styles.iconBtn, !hasNext && styles.disabled]}
+                >
+                  <AppIcon
+                    name="SkipForward"
+                    size={26}
+                    color={colors.textSecondary}
+                    fill={colors.textSecondary}
+                  />
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={() => skip(SKIP_SECONDS)}
+                  hitSlop={8}
+                  style={styles.iconBtn}
+                >
+                  <AppIcon
+                    name="RotateCw"
+                    size={26}
+                    color={colors.textSecondary}
+                  />
+                </Pressable>
+              )}
 
-          <Pressable onPress={toggleMute} hitSlop={8} style={styles.iconBtn}>
-            {muted ? (
-              <AppIcon name="VolumeX" size={24} color={colors.textSecondary} />
-            ) : (
-              <AppIcon name="Volume2" size={24} color={colors.textSecondary} />
-            )}
-          </Pressable>
-        </View>
+              <Pressable
+                onPress={toggleMute}
+                hitSlop={8}
+                style={styles.iconBtn}
+              >
+                {muted ? (
+                  <AppIcon
+                    name="VolumeX"
+                    size={24}
+                    color={colors.textSecondary}
+                  />
+                ) : (
+                  <AppIcon
+                    name="Volume2"
+                    size={24}
+                    color={colors.textSecondary}
+                  />
+                )}
+              </Pressable>
+            </View>
+          </>
+        )}
 
         {/* Queue: same card look as the keyword list, playing item in green */}
         {playlist.length > 1 && (
@@ -264,10 +287,11 @@ const AudioPlayerScreen = () => {
                 Up next
               </AppText>
               <AppText variant="caption" style={styles.queueMeta}>
-                {index + 1} of {playlist.length} •{" "}
-                {formatTotalDuration(
-                  playlist.reduce((sum, l) => sum + l.duration, 0),
-                )}
+                {index + 1} of {playlist.length}
+                {!isKeyword &&
+                  ` • ${formatTotalDuration(
+                    playlist.reduce((sum, l) => sum + l.duration, 0),
+                  )}`}
               </AppText>
             </View>
             <View style={styles.queueDivider} />
@@ -278,6 +302,7 @@ const AudioPlayerScreen = () => {
                   <AudioLectureCard
                     lecture={item}
                     active={i === index}
+                    hideDuration={isKeyword}
                     onPress={() => setIndex(i)}
                   />
                 </View>
