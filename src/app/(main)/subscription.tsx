@@ -7,6 +7,7 @@ import PlanCard from "@/components/core/premium/PlanCard";
 import { AppButton } from "@/components/ui/AppButton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
+import { CURRENT_USER_KEY } from "@/hooks/useCurrentUser";
 import { useAuthStore } from "@/store/authStore";
 import { Colors, Radius, Spacing } from "@/theme";
 import type {
@@ -37,7 +38,7 @@ const BG_IMAGE =
 const colors = Colors.dark;
 
 const BENEFITS = [
-  "Every audio lecture, Class 11 & 12",
+  "Biology audio lectures, class 11 & 12",
   "Unlimited chapter-wise MCQ practice",
   "High-yield NCERT keyword revisions",
   "Track weak chapters and progress",
@@ -111,11 +112,10 @@ const SubscriptionScreen = () => {
         });
         return;
       }
-      queryClient.invalidateQueries();
+      queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY });
       showToast({
         type: "success",
-        title: "Welcome to Premium",
-        message: "Everything is unlocked.",
+        message: "Payment successful! Premium features are now unlocked.",
       });
       router.back();
     },

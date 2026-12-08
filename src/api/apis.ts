@@ -69,3 +69,9 @@ export const analyticsEndpoints = {
   CHAPTERS_API: BASE_URL + "/analytics/chapters",
   TRENDS_API: BASE_URL + "/analytics/trends",
 };
+
+// SUPPORT ENDPOINTS
+export const supportEndpoints = {
+  CREATE_TICKET_API: BASE_URL + "/support/tickets",
+  MY_TICKETS_API: BASE_URL + "/support/tickets/me",
+};

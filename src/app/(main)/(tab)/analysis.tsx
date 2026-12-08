@@ -196,7 +196,7 @@ const PerformanceScreen = () => {
         </View>
 
         <Pressable
-          onPress={() => router.push("/attempts")}
+          onPress={() => router.push("/attempt-history")}
           style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
         >
           <AppIcon

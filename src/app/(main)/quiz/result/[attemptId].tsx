@@ -9,6 +9,7 @@ import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { formatPercent } from "@/utils/analytics";
 import { formatTotalDuration } from "@/utils/duration";
+import { formatDateTime } from "@/utils/format";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   ActivityIndicator,
@@ -45,17 +46,6 @@ const getVerdict = (percent: number) => {
     icon: "Target" as const,
   };
 };
-
-const formatDateTime = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleString(undefined, {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      })
-    : "—";
 
 const QuizResultScreen = () => {
   const { colors } = useTheme();

@@ -6,7 +6,8 @@ import { useAuthStore } from "@/store/authStore";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { useState, type ComponentProps } from "react";
-import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
@@ -41,11 +42,11 @@ const ProfileScreen = () => {
 
   const menuItems: MenuItem[] = [
     {
-      key: "contact-us",
+      key: "help-support",
       icon: "MessageCircleMore",
-      title: "Contact Us",
+      title: "Help & Support",
       onPress: () => {
-        Linking.openURL("https://wa.me/917860754573");
+        router.push("/help-support");
       },
     },
     {
