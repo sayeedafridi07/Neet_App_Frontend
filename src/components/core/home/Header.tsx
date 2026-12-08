@@ -54,9 +54,15 @@ const Header = () => {
       <View>
         <TouchableOpacity
           style={styles.bell}
+          activeOpacity={0.7}
           onPress={() => router.push("/notifications")}
         >
-          <AppIcon name="Bell" size={20} color={colors.text} />
+          <AppIcon
+            name="Bell"
+            size={22}
+            strokeWidth={2.5}
+            color={colors.primary}
+          />
           {!!unread && (
             <View style={styles.badge}>
               <AppText variant="caption" style={styles.badgeText}>
@@ -100,8 +106,8 @@ const createStyles = (colors: Colors) =>
     greeting: { color: colors.textSecondary },
     name: { color: colors.text },
     bell: {
-      width: 40,
-      height: 40,
+      width: 44,
+      height: 44,
       borderRadius: Radius.full,
       backgroundColor: colors.surface,
       alignItems: "center",
@@ -109,18 +115,20 @@ const createStyles = (colors: Colors) =>
     },
     badge: {
       position: "absolute",
-      top: -2,
-      right: -2,
-      minWidth: 18,
-      height: 18,
-      paddingHorizontal: 4,
+      top: -4,
+      right: -4,
+      minWidth: 20,
+      height: 20,
+      paddingHorizontal: 5,
       borderRadius: Radius.full,
-      backgroundColor: colors.error,
+      backgroundColor: colors.primary,
+      borderWidth: 2,
+      borderColor: colors.background,
       alignItems: "center",
       justifyContent: "center",
     },
     badgeText: {
-      color: "#fff",
+      color: colors.onPrimary,
       fontSize: 10,
       lineHeight: 12,
       fontWeight: "700",
