@@ -7,14 +7,25 @@ import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { showToast } from "@/utils/toast";
 import { useMutation } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Keyboard, Linking, StyleSheet, View } from "react-native";
+import {
+  Keyboard,
+  Linking,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Path } from "react-native-svg";
 
 const SendOtpScreen = () => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
+  const { height: windowHeight } = useWindowDimensions();
+  const [partnerWidth, setPartnerWidth] = useState(0);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
 
@@ -68,63 +79,149 @@ const SendOtpScreen = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <AppText variant="title" style={styles.title}>
-          Welcome to Gemineet
-        </AppText>
-
-        <View style={styles.inputRow}>
-          <View style={styles.countryContainer}>
-            <AppText style={styles.countryText}>🇮🇳</AppText>
-            <AppText style={styles.countryText}>+91</AppText>
-          </View>
-
-          <AppInput
-            containerStyle={styles.phoneInput}
-            value={phone}
-            placeholder="9876543210"
-            onChangeText={handleOnChange}
-            maxLength={10}
-            error={error}
-            keyboardType="number-pad"
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+      <KeyboardAwareScrollView
+        enableOnAndroid
+        keyboardShouldPersistTaps="handled"
+        extraScrollHeight={20}
+        keyboardDismissMode="interactive"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <View
+          style={[styles.illustrationContainer, { height: windowHeight * 0.3 }]}
+        >
+          <Image
+            source={require("../../assets/images/login_illustration.webp")}
+            style={styles.illustration}
+            contentFit="cover"
+            contentPosition="center"
           />
+          {/* Top wave edge */}
+          <Svg
+            pointerEvents="none"
+            style={styles.illustrationTopWave}
+            viewBox="0 0 400 40"
+            preserveAspectRatio="none"
+          >
+            <Path
+              d="M0 0 L400 0 L400 18 C 330 34, 250 10, 180 20 C 110 30, 50 28, 0 14 Z"
+              fill={colors.background}
+            />
+          </Svg>
+          {/* Wave edge blending illustration into the background */}
+          <Svg
+            pointerEvents="none"
+            style={styles.illustrationWave}
+            viewBox="0 0 400 60"
+            preserveAspectRatio="none"
+          >
+            <Path
+              d="M0 35 C 90 0, 180 0, 260 25 C 320 45, 370 40, 400 20 L400 60 L0 60 Z"
+              fill={colors.background}
+            />
+          </Svg>
         </View>
 
-        <AppButton
-          size="large"
-          loading={isSendingOtp}
-          disabled={isSendingOtp}
-          onPress={handleSendOtp}
-          onLongPress={() => router.push("/complete-profile")}
-        >
-          Continue
-        </AppButton>
+        <View style={styles.content}>
+          <View style={styles.header}>
+            <Image
+              source={require("../../assets/images/logo_wide.png")}
+              style={styles.logo}
+              contentFit="contain"
+            />
+            <View style={styles.taglineContainer}>
+              <AppText variant="heading" style={styles.title}>
+                Your NEET preparation
+              </AppText>
+              <View style={styles.partnerWrap}>
+                <AppText
+                  variant="heading"
+                  style={styles.title}
+                  onLayout={(e) => setPartnerWidth(e.nativeEvent.layout.width)}
+                >
+                  partner
+                </AppText>
+                {partnerWidth > 0 && (
+                  <Svg
+                    width={partnerWidth}
+                    height={8}
+                    viewBox="0 0 100 8"
+                    preserveAspectRatio="none"
+                  >
+                    <Path
+                      d="M3 6 C 30 2.5, 65 1.5, 97 3"
+                      stroke="#1E8E3E"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                  </Svg>
+                )}
+              </View>
+            </View>
+            <AppText style={styles.subtitle}>
+              Learn • Practice • Revise • Succeed
+            </AppText>
+          </View>
 
-        <AppText style={styles.termsText} variant="small">
-          By continuing, you agree to our{" "}
-          <AppText
-            style={styles.termsLink}
-            variant="link"
-            onPress={() => Linking.openURL("https://example.com/terms")}
-          >
-            Terms
-          </AppText>
-          {" & "}
-          <AppText
-            style={styles.termsLink}
-            variant="link"
-            onPress={() =>
-              Linking.openURL("https://example.com/privacy-policy")
-            }
-          >
-            Privacy Policy
-          </AppText>
-          .
-        </AppText>
-      </View>
+          <View style={styles.inputRow}>
+            <View style={styles.countryContainer}>
+              <AppText style={styles.countryText}>🇮🇳</AppText>
+              <AppText style={styles.countryText}>+91</AppText>
+            </View>
 
-      <AppText style={styles.versionText}>VERSION : 1.0.0</AppText>
+            <AppInput
+              containerStyle={styles.phoneInput}
+              value={phone}
+              placeholder="9876543210"
+              onChangeText={handleOnChange}
+              maxLength={10}
+              error={error}
+              keyboardType="number-pad"
+            />
+          </View>
+
+          <View style={styles.actions}>
+            <AppButton
+              size="large"
+              loading={isSendingOtp}
+              disabled={isSendingOtp}
+              onPress={handleSendOtp}
+              onLongPress={() => router.push("/complete-profile")}
+            >
+              Continue
+            </AppButton>
+          </View>
+        </View>
+
+        <View style={styles.footer}>
+          <AppText style={styles.termsText} variant="small">
+            By continuing, you agree to our{" "}
+            <AppText
+              style={styles.termsLink}
+              variant="link"
+              onPress={() => Linking.openURL("https://example.com/terms")}
+            >
+              Terms
+            </AppText>
+            {" & "}
+            <AppText
+              style={styles.termsLink}
+              variant="link"
+              onPress={() =>
+                Linking.openURL("https://example.com/privacy-policy")
+              }
+            >
+              Privacy Policy
+            </AppText>
+            .
+          </AppText>
+          <AppText variant="small" style={styles.versionText}>
+            VERSION : 1.0.0
+          </AppText>
+        </View>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 };
@@ -138,15 +235,68 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
 
     content: {
       flex: 1,
-      justifyContent: "center",
       gap: Spacing.xxxl,
       paddingHorizontal: Spacing.lg,
+    },
+
+    scrollContent: {
+      flexGrow: 1,
+      paddingBottom: Spacing.lg,
+    },
+
+    illustrationContainer: {
+      width: "100%",
+    },
+
+    illustration: {
+      width: "100%",
+      height: "100%",
+    },
+
+    illustrationWave: {
+      position: "absolute",
+      bottom: -1,
+      left: 0,
+      right: 0,
+      height: 50,
+    },
+
+    illustrationTopWave: {
+      position: "absolute",
+      top: -1,
+      left: 0,
+      right: 0,
+      height: 36,
+    },
+
+    header: {
+      alignItems: "center",
+      gap: Spacing.md,
+    },
+
+    logo: {
+      width: "70%",
+      aspectRatio: 2172 / 724,
+    },
+
+    taglineContainer: {
+      alignItems: "center",
     },
 
     title: {
       color: colors.text,
       textAlign: "center",
-      fontStyle: "italic",
+      fontWeight: "700",
+    },
+
+    partnerWrap: {
+      alignItems: "center",
+    },
+
+    subtitle: {
+      color: colors.text,
+      textAlign: "center",
+      opacity: 0.6,
     },
 
     inputRow: {
@@ -173,6 +323,16 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       color: colors.text,
     },
 
+    footer: {
+      gap: Spacing.sm,
+      paddingHorizontal: Spacing.lg,
+      marginTop: Spacing.xxl,
+    },
+
+    actions: {
+      gap: Spacing.md,
+    },
+
     termsText: {
       color: colors.text,
       textAlign: "center",
@@ -186,7 +346,8 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     versionText: {
       color: colors.text,
       textAlign: "center",
-      opacity: 0.5,
+      opacity: 0.4,
+      letterSpacing: 1,
     },
   });
 

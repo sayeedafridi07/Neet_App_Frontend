@@ -6,6 +6,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/theme/use-theme";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
+import { usePreventScreenCapture } from "expo-screen-capture";
 import { StatusBar } from "expo-status-bar";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -13,6 +14,7 @@ import { FullWindowOverlay } from "react-native-screens";
 import Toast from "react-native-toast-message";
 
 const InitialLayout = () => {
+  usePreventScreenCapture();
   useAppState();
   useOnlineManager();
   const { colors } = useTheme();
