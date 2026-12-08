@@ -2,17 +2,17 @@ import type { ApiSubject, Subject, SubjectKey, SubjectMeta } from "@/types";
 
 // Card visuals per subject slug — everything else comes from the API
 export const SUBJECT_META: Record<SubjectKey, SubjectMeta> = {
-  biology: {
+  "seed-biology": {
     tagline: "Botany · Zoology",
     color: "#1D5FBF",
     icon: "Dna",
   },
-  chemistry: {
+  "seed-chemistry": {
     tagline: "Physical · Organic · Inorganic",
     color: "#C2410C",
     icon: "FlaskConical",
   },
-  physics: {
+  "seed-physics": {
     tagline: "Mechanics · Optics · Modern",
     color: "#5038A0",
     icon: "Atom",

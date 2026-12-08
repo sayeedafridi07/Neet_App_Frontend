@@ -80,7 +80,7 @@ const HelpSupportScreen = () => {
               pressed && styles.pressed,
             ]}
           >
-            <AppText variant="smallBold" style={styles.topBarLinkText}>
+            <AppText variant="link" style={styles.topBarLinkText}>
               My Tickets
             </AppText>
           </Pressable>

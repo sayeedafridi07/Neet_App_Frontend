@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "neet-app",
-    "slug": "neet-app",
+    "name": "GemiNeet",
+    "slug": "gemineet",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "neetapp",
+    "scheme": "gemineet",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.neetapp"
+      "bundleIdentifier": "in.gemineet.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.neetapp",
+      "package": "in.gemineet.app",
       "softwareKeyboardLayoutMode": "pan"
     },
     "web": {

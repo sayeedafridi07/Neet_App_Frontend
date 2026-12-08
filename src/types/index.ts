@@ -10,3 +10,4 @@ export * from "./quiz-attempt.types";
 export * from "./subscription.types";
 export * from "./analytics.types";
 export * from "./support.types";
+export * from "./notification.types";

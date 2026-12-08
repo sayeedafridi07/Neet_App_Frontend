@@ -75,3 +75,11 @@ export const supportEndpoints = {
   CREATE_TICKET_API: BASE_URL + "/support/tickets",
   MY_TICKETS_API: BASE_URL + "/support/tickets/me",
 };
+
+// NOTIFICATION ENDPOINTS
+export const notificationEndpoints = {
+  MY_NOTIFICATIONS_API: BASE_URL + "/notifications/me",
+  UNREAD_COUNT_API: BASE_URL + "/notifications/me/unread-count",
+  READ_ALL_API: BASE_URL + "/notifications/me/read-all",
+  READ_API: (id: string) => BASE_URL + `/notifications/me/${id}/read`,
+};

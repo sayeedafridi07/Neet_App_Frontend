@@ -67,6 +67,7 @@ export const Typography = {
     fontSize: 14,
     lineHeight: 20,
     fontWeight: "500" as const,
+    textDecorationLine: "underline" as const,
   },
 
   // Button labels

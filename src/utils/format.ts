@@ -25,3 +25,15 @@ export const formatDateTime = (iso: string | null) =>
         minute: "2-digit",
       })
     : "—";
+
+// e.g. "just now", "5m ago", "3h ago", "2d ago", then "25 Nov 2026"
+export const formatRelativeTime = (iso: string) => {
+  const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return formatDate(iso);
+};
