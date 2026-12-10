@@ -2,6 +2,7 @@ import { sendOtp } from "@/api/auth.api";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppInput } from "@/components/ui/AppInput";
 import { AppText } from "@/components/ui/AppText";
+import { WIDE_LOGOS } from "@/constants/logos";
 import { mobileSchema } from "@/schema/auth.schema";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
@@ -22,7 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
 const SendOtpScreen = () => {
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
   const styles = createStyles(colors);
   const { height: windowHeight } = useWindowDimensions();
   const [partnerWidth, setPartnerWidth] = useState(0);
@@ -126,7 +127,7 @@ const SendOtpScreen = () => {
         <View style={styles.content}>
           <View style={styles.header}>
             <Image
-              source={require("../../assets/images/logo_wide.png")}
+              source={WIDE_LOGOS[theme]}
               style={styles.logo}
               contentFit="contain"
             />
@@ -151,7 +152,7 @@ const SendOtpScreen = () => {
                   >
                     <Path
                       d="M3 6 C 30 2.5, 65 1.5, 97 3"
-                      stroke="#1E8E3E"
+                      stroke="#2383E2"
                       strokeWidth={2.5}
                       strokeLinecap="round"
                       fill="none"

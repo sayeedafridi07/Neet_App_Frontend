@@ -22,7 +22,7 @@ export const Colors = {
   },
 
   dark: {
-    primary: "#58A6F5",
+    primary: "#2383E2",
     secondary: "#FFFFFF",
     background: "#121212",
     surface: "#1E2228",

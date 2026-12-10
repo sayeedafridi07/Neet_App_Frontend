@@ -1,4 +1,5 @@
 import { getUnreadCount, unreadCountQueryKey } from "@/api/notifications.api";
+import { WIDE_LOGOS } from "@/constants/logos";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { useAuthStore } from "@/store/authStore";
@@ -23,7 +24,7 @@ const greeting = () => {
 };
 
 const Header = () => {
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
   const styles = createStyles(colors);
   const user = useAuthStore((state) => state.user);
 
@@ -46,7 +47,7 @@ const Header = () => {
         </View>
 
         <Image
-          source={require("../../../assets/images/logo_wide.png")}
+          source={WIDE_LOGOS[theme]}
           style={styles.logo}
           contentFit="contain"
           contentPosition="center"
