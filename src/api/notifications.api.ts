@@ -53,9 +53,9 @@ export const syncFcmToken = async (
   fcmToken: string,
 ): Promise<ApiResponse<null>> => {
   const { data } = await apiConnector({
-    method: "POST",
+    method: "PUT",
     url: FCM_TOKEN_API,
-    bodyData: { token: fcmToken },
+    bodyData: { fcmToken },
   });
   return data;
 };
