@@ -10,7 +10,6 @@ import {
   EmptyState,
   InlineError,
 } from "@/components/core/performance/StateViews";
-import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import AppTopBar from "@/components/ui/AppTopBar";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -136,13 +135,10 @@ const NotificationsScreen = () => {
           isLoading ? (
             <View style={styles.list}>
               {Array.from({ length: 6 }, (_, i) => (
-                <View key={i} style={[styles.card, styles.row]}>
-                  <Skeleton width={40} height={40} radius={Radius.full} />
-                  <View style={styles.cardBody}>
-                    <Skeleton width="60%" height={16} />
-                    <Skeleton width="90%" height={12} />
-                    <Skeleton width="25%" height={10} />
-                  </View>
+                <View key={i} style={[styles.card, styles.cardBody]}>
+                  <Skeleton width="60%" height={16} />
+                  <Skeleton width="90%" height={12} />
+                  <Skeleton width="70%" height={12} />
                 </View>
               ))}
             </View>
@@ -164,7 +160,7 @@ const NotificationsScreen = () => {
   );
 };
 
-/** One notification: icon, title, body, time; unread ones are highlighted. */
+/** One notification: title, time, body; unread ones have a bold title. */
 const NotificationCard = ({
   notification: n,
   onPress,
@@ -180,27 +176,17 @@ const NotificationCard = ({
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        !n.isRead && styles.unreadCard,
         pressed && styles.pressed,
       ]}
     >
-      <View style={styles.row}>
-        <View style={styles.iconWrap}>
-          <AppIcon name="Bell" size={18} color={colors.primary} />
-        </View>
-        <View style={styles.cardBody}>
-          <View style={styles.titleRow}>
-            <AppText
-              variant="bodyMedium"
-              numberOfLines={2}
-              style={[styles.text, styles.title]}
-            >
-              {n.title}
-            </AppText>
-            {!n.isRead && <View style={styles.dot} />}
-          </View>
-          <AppText variant="small" style={styles.secondary}>
-            {n.body}
+      <View style={styles.cardBody}>
+        <View style={styles.titleRow}>
+          <AppText
+            variant="bodyMedium"
+            numberOfLines={2}
+            style={[styles.text, styles.title, !n.isRead && styles.unreadTitle]}
+          >
+            {n.title}
           </AppText>
           {!!n.sentAt && (
             <AppText variant="caption" style={styles.muted}>
@@ -208,6 +194,9 @@ const NotificationCard = ({
             </AppText>
           )}
         </View>
+        <AppText variant="small" style={styles.secondary} numberOfLines={3}>
+          {n.body}
+        </AppText>
       </View>
       {!!n.imageUrl && (
         <Image
@@ -228,44 +217,29 @@ const createStyles = (colors: Colors) =>
     primary: { color: colors.primary },
     secondary: { color: colors.textSecondary },
     muted: { color: colors.textMuted },
-    list: { gap: Spacing.md },
     listContent: {
       paddingHorizontal: Spacing.lg,
       paddingTop: Spacing.md,
       paddingBottom: Spacing.section * 2,
       gap: Spacing.md,
     },
+    list: { gap: Spacing.md },
     card: {
       gap: Spacing.md,
       padding: Spacing.lg,
       borderRadius: Radius.lg,
-      borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: colors.border,
+      backgroundColor: colors.background,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+      elevation: 3,
     },
-    unreadCard: {
-      borderColor: colors.primary + "66",
-      backgroundColor: colors.primary + "0D",
-    },
-    pressed: { backgroundColor: colors.surface },
-    row: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.md },
-    iconWrap: {
-      width: 40,
-      height: 40,
-      borderRadius: Radius.full,
-      backgroundColor: colors.primary + "1F",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    cardBody: { flex: 1, gap: Spacing.xs },
+    pressed: { opacity: 0.7 },
+    cardBody: { gap: Spacing.xs },
     titleRow: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
     title: { flex: 1 },
-    dot: {
-      width: 8,
-      height: 8,
-      borderRadius: Radius.full,
-      backgroundColor: colors.primary,
-    },
+    unreadTitle: { fontWeight: "700" },
     image: {
       width: "100%",
       aspectRatio: 2,

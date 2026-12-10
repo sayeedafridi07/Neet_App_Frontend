@@ -5,6 +5,7 @@ import { useAuthStore } from "@/store/authStore";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 
@@ -36,41 +37,51 @@ const Header = () => {
   const initial = name[0].toUpperCase();
 
   return (
-    <View style={styles.header}>
-      <View style={styles.userRow}>
+    <View style={styles.wrapper}>
+      <View style={styles.header}>
         <View style={styles.avatar}>
           <AppText variant="cardTitle" style={styles.avatarText}>
             {initial}
           </AppText>
         </View>
-        <View style={styles.userText}>
-          <AppText style={styles.greeting}>{greeting()}</AppText>
-          <AppText variant="title" style={styles.name} numberOfLines={1}>
-            {name}
-          </AppText>
+
+        <Image
+          source={require("../../../assets/images/logo_wide.png")}
+          style={styles.logo}
+          contentFit="contain"
+          contentPosition="center"
+        />
+
+        <View>
+          <TouchableOpacity
+            style={styles.bell}
+            activeOpacity={0.7}
+            onPress={() => router.push("/notifications")}
+          >
+            <AppIcon
+              name="Bell"
+              size={22}
+              strokeWidth={2.5}
+              color={colors.primary}
+            />
+            {!!unread && (
+              <View style={styles.badge}>
+                <AppText variant="caption" style={styles.badgeText}>
+                  {unread > 9 ? "9+" : unread}
+                </AppText>
+              </View>
+            )}
+          </TouchableOpacity>
         </View>
       </View>
 
-      <View>
-        <TouchableOpacity
-          style={styles.bell}
-          activeOpacity={0.7}
-          onPress={() => router.push("/notifications")}
-        >
-          <AppIcon
-            name="Bell"
-            size={22}
-            strokeWidth={2.5}
-            color={colors.primary}
-          />
-          {!!unread && (
-            <View style={styles.badge}>
-              <AppText variant="caption" style={styles.badgeText}>
-                {unread > 9 ? "9+" : unread}
-              </AppText>
-            </View>
-          )}
-        </TouchableOpacity>
+      <View style={styles.userText}>
+        <AppText variant="subtitle" style={styles.name} numberOfLines={1}>
+          {greeting()}, {name.split(" ")[0]}!
+        </AppText>
+        <AppText style={styles.greeting}>
+          What would you like to study today?
+        </AppText>
       </View>
     </View>
   );
@@ -80,20 +91,21 @@ export default Header;
 
 const createStyles = (colors: Colors) =>
   StyleSheet.create({
+    wrapper: {
+      gap: Spacing.md,
+      marginTop: Spacing.sm,
+      marginBottom: Spacing.lg,
+    },
+    logo: {
+      height: 52,
+      aspectRatio: 2172 / 724,
+    },
     header: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      marginTop: Spacing.md,
-      marginBottom: Spacing.xxl,
     },
-    userRow: {
-      flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: Spacing.md,
-    },
-    userText: { flex: 1 },
+    userText: { gap: Spacing.xs },
     avatar: {
       width: 48,
       height: 48,
@@ -109,7 +121,7 @@ const createStyles = (colors: Colors) =>
       width: 44,
       height: 44,
       borderRadius: Radius.full,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.primary + "20",
       alignItems: "center",
       justifyContent: "center",
     },

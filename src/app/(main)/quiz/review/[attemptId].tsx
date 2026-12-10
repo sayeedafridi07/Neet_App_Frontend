@@ -1,4 +1,3 @@
-import { hasMath, RichText } from "@/components/common/RichText";
 import ProgressBar from "@/components/core/performance/ProgressBar";
 import QuestionPalette from "@/components/core/quiz/QuestionPalette";
 import ReviewWebView from "@/components/core/quiz/ReviewWebView";
@@ -11,12 +10,10 @@ import { useTheme } from "@/theme/use-theme";
 import type {
   QuizAttemptSummary,
   QuizQuestionResult,
-  QuizResultOption,
   QuizResultQuestion,
 } from "@/types";
 import { formatPercent } from "@/utils/analytics";
 import { formatTotalDuration } from "@/utils/duration";
-import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { memo, useMemo, useRef, useState } from "react";
 import {
@@ -43,32 +40,6 @@ const resultColor = (result: QuizQuestionResult, colors: Colors) =>
     : result === "WRONG"
       ? colors.error
       : colors.textMuted;
-
-/** Correct option is always green (picked or missed); a wrong pick is red. */
-const getOptionColors = (option: QuizResultOption, colors: Colors) => {
-  if (option.isCorrect) {
-    return {
-      bg: `${colors.success}1F`,
-      border: colors.success,
-      text: colors.text,
-      accent: colors.success,
-    };
-  }
-  if (option.isSelected) {
-    return {
-      bg: `${colors.error}1F`,
-      border: colors.error,
-      text: colors.text,
-      accent: colors.error,
-    };
-  }
-  return {
-    bg: colors.background,
-    border: colors.border,
-    text: colors.text,
-    accent: colors.textSecondary,
-  };
-};
 
 const formatMarks = (marks: number) => (marks > 0 ? `+${marks}` : `${marks}`);
 
@@ -167,13 +138,6 @@ const QuestionCard = memo(function QuestionCard({
   colors: Colors;
 }) {
   const tint = resultColor(item.result, colors);
-  const options = [...item.options].sort((a, b) => a.order - b.order);
-  const hasExplanation = !!item.explanation || !!item.explanationImageUrl;
-  // LaTeX anywhere → one WebView for the whole card body; else stay native.
-  const useWebView =
-    hasMath(item.question) ||
-    item.options.some((o) => !!o.text && hasMath(o.text)) ||
-    (!!item.explanation && hasMath(item.explanation));
 
   return (
     <View style={styles.card}>
@@ -191,103 +155,7 @@ const QuestionCard = memo(function QuestionCard({
         </View>
       </View>
 
-      {useWebView ? (
-        <ReviewWebView item={item} />
-      ) : (
-        <>
-          <RichText
-            content={item.question}
-            color={colors.text}
-            fontWeight="500"
-            style={styles.questionText}
-          />
-          {!!item.imageUrl && (
-            <Image
-              source={{ uri: item.imageUrl }}
-              style={styles.questionImage}
-              contentFit="contain"
-              contentPosition="top"
-              cachePolicy="memory-disk"
-              transition={200}
-            />
-          )}
-
-          <AppText variant="smallBold" style={styles.optionsLabel}>
-            Options:
-          </AppText>
-          <View style={styles.options}>
-            {options.map((option, i) => {
-              const c = getOptionColors(option, colors);
-              return (
-                <View
-                  key={option.id}
-                  style={[
-                    styles.option,
-                    { backgroundColor: c.bg, borderColor: c.border },
-                  ]}
-                >
-                  <AppText variant="smallBold" style={{ color: c.accent }}>
-                    {String.fromCharCode(65 + i)}.
-                  </AppText>
-                  <View style={styles.optionBody}>
-                    {!!option.text && (
-                      <RichText
-                        content={option.text}
-                        color={c.text}
-                        fontSize={17}
-                        lineHeight={26}
-                      />
-                    )}
-                    {!!option.imageUrl && (
-                      <Image
-                        source={{ uri: option.imageUrl }}
-                        style={styles.optionImage}
-                        contentFit="contain"
-                        cachePolicy="memory-disk"
-                      />
-                    )}
-                    {option.isSelected && (
-                      <AppText variant="caption" style={{ color: c.accent }}>
-                        Your answer
-                      </AppText>
-                    )}
-                  </View>
-                  {option.isCorrect && (
-                    <AppIcon name="CircleCheck" size={18} color={c.accent} />
-                  )}
-                  {option.isSelected && !option.isCorrect && (
-                    <AppIcon name="CircleX" size={18} color={c.accent} />
-                  )}
-                </View>
-              );
-            })}
-          </View>
-
-          {hasExplanation && (
-            <View style={styles.explanation}>
-              <AppText variant="smallBold" style={styles.explanationTitle}>
-                Explanation
-              </AppText>
-              {!!item.explanation && (
-                <RichText
-                  content={item.explanation}
-                  color={colors.text}
-                  fontSize={14}
-                  lineHeight={20}
-                />
-              )}
-              {!!item.explanationImageUrl && (
-                <Image
-                  source={{ uri: item.explanationImageUrl }}
-                  style={styles.questionImage}
-                  contentFit="contain"
-                  cachePolicy="memory-disk"
-                />
-              )}
-            </View>
-          )}
-        </>
-      )}
+      <ReviewWebView item={item} />
 
       <AppText variant="small" style={styles.marks}>
         Marks awarded:{" "}
@@ -487,42 +355,6 @@ const createStyles = (colors: Colors) =>
       paddingVertical: Spacing.xxs,
       borderRadius: Radius.full,
     },
-    questionText: { color: colors.text, marginBottom: Spacing.xl },
-    questionImage: {
-      width: "100%",
-      height: 180,
-      borderRadius: Radius.sm,
-      marginBottom: Spacing.lg,
-      backgroundColor: colors.surface,
-    },
-    optionsLabel: { color: colors.primary, marginBottom: Spacing.md },
-    options: { gap: Spacing.md },
-    option: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      gap: Spacing.sm,
-      padding: Spacing.md,
-      borderRadius: Radius.lg,
-      borderWidth: 1,
-    },
-    optionBody: { flex: 1, gap: Spacing.xs },
-    optionImage: {
-      width: "70%",
-      height: 110,
-      borderRadius: Radius.sm,
-      backgroundColor: "#FFFFFF",
-    },
-
-    explanation: {
-      gap: Spacing.xs,
-      marginTop: Spacing.lg,
-      padding: Spacing.lg,
-      borderRadius: Radius.md,
-      backgroundColor: colors.background,
-      borderLeftWidth: 4,
-      borderLeftColor: colors.primary,
-    },
-    explanationTitle: { color: colors.primary },
     marks: {
       color: colors.text,
       marginTop: Spacing.lg,

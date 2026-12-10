@@ -125,7 +125,7 @@ const PerformanceScreen = () => {
     if (hasNoPractice && !isFiltered) {
       return (
         <EmptyState
-          icon="Sparkles"
+          icon="BookAudio"
           title="Your progress starts here"
           message="Solve your first practice set and we'll show your accuracy, strong chapters and where to focus next."
           actionLabel="Start Practising"
@@ -142,8 +142,6 @@ const PerformanceScreen = () => {
           message="You haven't answered any questions for the selected period and class."
           actionLabel="Show all time"
           onAction={resetFilters}
-          secondaryLabel="Start Practising"
-          onSecondary={startPractising}
         />
       );
     }

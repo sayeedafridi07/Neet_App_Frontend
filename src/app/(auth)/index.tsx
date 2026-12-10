@@ -286,7 +286,6 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     title: {
       color: colors.text,
       textAlign: "center",
-      fontWeight: "700",
     },
 
     partnerWrap: {

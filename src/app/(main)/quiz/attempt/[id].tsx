@@ -15,6 +15,7 @@ import {
   type QuizPaletteStatus,
   type StartQuizAttemptData,
 } from "@/types";
+import { showToast } from "@/utils/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { router, useLocalSearchParams } from "expo-router";
@@ -140,10 +141,10 @@ const QuizAttemptScreen = () => {
       });
     } catch (e) {
       setAnswerAt(index, prevAnswer); // roll back so the screen matches what's saved
-      Alert.alert(
-        "Answer not saved",
-        errorMessage(e, "Check your connection and try again."),
-      );
+      showToast({
+        type: "error",
+        message: errorMessage(e, "Check your connection and try again."),
+      });
     }
   };
 
@@ -181,10 +182,13 @@ const QuizAttemptScreen = () => {
       });
     } catch (e) {
       setIsSubmitting(false);
-      Alert.alert(
-        "Submit failed",
-        errorMessage(e, "Couldn't submit your quiz. Please try again."),
-      );
+      showToast({
+        type: "error",
+        message: errorMessage(
+          e,
+          "Couldn't submit your quiz. Please try again.",
+        ),
+      });
     }
   };
 
@@ -194,7 +198,7 @@ const QuizAttemptScreen = () => {
       "Submit quiz?",
       `Answered: ${answered}\nUnanswered: ${answers.length - answered}\n\nYou can't change answers after submitting.`,
       [
-        { text: "Keep going", style: "cancel" },
+        { text: "Cancel", style: "cancel" },
         { text: "Submit", style: "destructive", onPress: submit },
       ],
     );
@@ -247,7 +251,7 @@ const QuizAttemptScreen = () => {
       edges={["top", "left", "right", "bottom"]}
     >
       <AppTopBar
-        title={title}
+        // title={title}
         onBackPress={confirmExit}
         rightAction={<QuizTimer deadline={deadline} onExpire={submit} />}
       />
@@ -400,7 +404,6 @@ const createStyles = (colors: Colors) =>
       height: 200,
       borderRadius: Radius.sm,
       marginBottom: Spacing.xl,
-      backgroundColor: colors.surface,
     },
     optionsLabel: { color: colors.primary },
     clearText: { color: colors.error },
@@ -439,7 +442,6 @@ const createStyles = (colors: Colors) =>
       width: "70%",
       height: 120,
       borderRadius: Radius.sm,
-      backgroundColor: "#FFFFFF",
     },
 
     footer: {
