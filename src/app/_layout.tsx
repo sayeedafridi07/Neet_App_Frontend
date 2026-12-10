@@ -1,6 +1,7 @@
 import { toastConfig } from "@/components/ui/AppToast";
 import { queryClient } from "@/config/queryClient";
 import { useAppState } from "@/hooks/useAppState";
+import { useNotificationHandlers } from "@/hooks/useNotificationHandlers";
 import { useOnlineManager } from "@/hooks/useOnlineManager";
 import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/theme/use-theme";
@@ -16,6 +17,7 @@ const InitialLayout = () => {
   // usePreventScreenCapture();
   useAppState();
   useOnlineManager();
+  useNotificationHandlers();
   const { colors } = useTheme();
   const { token, user } = useAuthStore((state) => state);
 

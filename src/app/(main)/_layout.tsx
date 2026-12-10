@@ -1,4 +1,5 @@
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useNotificationPermission } from "@/hooks/useNotificationPermission";
 import { useTheme } from "@/theme/use-theme";
 import { Stack } from "expo-router";
 
@@ -6,6 +7,7 @@ const AuthLayout = () => {
   const { colors } = useTheme();
   // Only mounted when authenticated: keep user / premium status fresh.
   useCurrentUser();
+  useNotificationPermission();
 
   return (
     <Stack

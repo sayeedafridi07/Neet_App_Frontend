@@ -6,8 +6,13 @@ import type {
 import { apiConnector } from "./apiConnector";
 import { notificationEndpoints } from "./apis";
 
-const { MY_NOTIFICATIONS_API, UNREAD_COUNT_API, READ_ALL_API, READ_API } =
-  notificationEndpoints;
+const {
+  MY_NOTIFICATIONS_API,
+  UNREAD_COUNT_API,
+  READ_ALL_API,
+  READ_API,
+  FCM_TOKEN_API,
+} = notificationEndpoints;
 
 export const notificationsQueryKey = ["notifications", "me"] as const;
 export const unreadCountQueryKey = ["notifications", "unread-count"] as const;
@@ -41,5 +46,16 @@ export const markAllNotificationsRead = async (): Promise<
   ApiResponse<{ count: number }>
 > => {
   const { data } = await apiConnector({ method: "PATCH", url: READ_ALL_API });
+  return data;
+};
+
+export const syncFcmToken = async (
+  fcmToken: string,
+): Promise<ApiResponse<null>> => {
+  const { data } = await apiConnector({
+    method: "POST",
+    url: FCM_TOKEN_API,
+    bodyData: { token: fcmToken },
+  });
   return data;
 };

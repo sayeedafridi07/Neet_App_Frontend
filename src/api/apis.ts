@@ -83,4 +83,5 @@ export const notificationEndpoints = {
   UNREAD_COUNT_API: BASE_URL + "/notifications/me/unread-count",
   READ_ALL_API: BASE_URL + "/notifications/me/read-all",
   READ_API: (id: string) => BASE_URL + `/notifications/me/${id}/read`,
+  FCM_TOKEN_API: BASE_URL + "/notifications/token",
 };
