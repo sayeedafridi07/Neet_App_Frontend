@@ -157,10 +157,10 @@ const McqPracticeScreen = () => {
               )}
               <View style={styles.header}>
                 <AppText variant="subtitle" style={styles.headerTitle}>
-                  {className} Quizzes
+                  {className} MCQs
                 </AppText>
                 <AppText variant="small" style={styles.headerMeta}>
-                  {quizzes.length} {quizzes.length === 1 ? "quiz" : "quizzes"}
+                  {quizzes.length} {quizzes.length === 1 ? "MCQ" : "MCQs"}
                   {totalQuestions > 0 ? ` • ${totalQuestions} questions` : ""}
                 </AppText>
               </View>

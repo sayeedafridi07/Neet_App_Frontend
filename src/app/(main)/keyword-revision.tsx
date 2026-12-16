@@ -16,12 +16,7 @@ import type { AudioLecture } from "@/types";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { Fragment, useMemo } from "react";
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  View,
-} from "react-native";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
@@ -122,7 +117,7 @@ const KeywordRevisionScreen = () => {
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
-      <AppTopBar title="Keywords Revision" />
+      <AppTopBar title="Keyword Revision" />
 
       {classId && classOptions.length > 0 && (
         <AppSegmentedControl
@@ -144,6 +139,7 @@ const KeywordRevisionScreen = () => {
             <PremiumBanner
               title={`Unlock ${className}`}
               description="Revise every keyword for your exam with quick audio clips."
+              style={styles.banner}
             />
           ) : null
         }
@@ -227,6 +223,7 @@ const createStyles = (colors: Colors) =>
       backgroundColor: colors.border,
       marginLeft: Spacing.lg + 42 + Spacing.md,
     },
+    banner: { marginBottom: Spacing.md },
     skeletons: { gap: Spacing.lg },
     empty: { alignItems: "center", marginTop: Spacing.xl },
     list: {

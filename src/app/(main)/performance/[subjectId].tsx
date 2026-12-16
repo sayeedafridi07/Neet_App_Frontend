@@ -15,7 +15,6 @@ import {
   InlineError,
 } from "@/components/core/performance/StateViews";
 import SubjectSummaryCard from "@/components/core/performance/SubjectSummaryCard";
-import TrendCard from "@/components/core/performance/TrendCard";
 import { AppButton } from "@/components/ui/AppButton";
 import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
 import { AppText } from "@/components/ui/AppText";
@@ -33,10 +32,9 @@ import type {
 } from "@/types";
 import {
   classifyPerformance,
-  GROUP_BY_FOR_PERIOD,
   PERFORMANCE_THRESHOLDS,
   PERIOD_OPTIONS,
-  resolveGroupBy,
+  resolveGroupBy
 } from "@/utils/analytics";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -188,7 +186,7 @@ const SubjectPerformanceScreen = () => {
                   />
                 )}
                 <SubjectSummaryCard summary={summary} level={subjectLevel} />
-                <TrendCard
+                {/* <TrendCard
                   points={trends.data}
                   color={subjectTint}
                   groupBy={groupBy}
@@ -197,7 +195,7 @@ const SubjectPerformanceScreen = () => {
                   isLoading={trends.isLoading}
                   isError={trends.isError}
                   onRetry={() => trends.refetch()}
-                />
+                /> */}
               </>
             )
           ) : overview.isError ? (

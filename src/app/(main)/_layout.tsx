@@ -18,7 +18,7 @@ const AuthLayout = () => {
         },
       }}
     >
-      <Stack.Screen name="(tab)" />
+      <Stack.Screen name="(drawer)" />
       <Stack.Screen
         name="audio-player"
         options={{

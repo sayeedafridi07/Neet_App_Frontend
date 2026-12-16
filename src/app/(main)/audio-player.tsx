@@ -2,7 +2,6 @@ import AudioLectureCard from "@/components/core/audio/AudioLectureCard";
 import SeekBar from "@/components/core/audio/SeekBar";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
-import { LECTURE_FALLBACK_IMAGE } from "@/constants";
 import { SKIP_SECONDS, useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { Radius, ScreenHeight, ScreenWidth, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
@@ -116,12 +115,16 @@ const AudioPlayerScreen = () => {
         {/* Cover art (hidden for keywords) */}
         {!isKeyword && (
           <View style={[styles.cover, { width: coverSize, height: coverSize }]}>
-            <Image
-              source={lecture.imageUrl ?? LECTURE_FALLBACK_IMAGE}
-              style={[StyleSheet.absoluteFill, { borderRadius: Radius.lg }]}
-              contentFit="cover"
-              transition={200}
-            />
+            {lecture.imageUrl?.trim() ? (
+              <Image
+                source={lecture.imageUrl}
+                style={[StyleSheet.absoluteFill, { borderRadius: Radius.lg }]}
+                contentFit="cover"
+                transition={200}
+              />
+            ) : (
+              <AppIcon name="Music" size={coverSize * 0.4} color={colors.onPrimary} />
+            )}
           </View>
         )}
 

@@ -1,3 +1,6 @@
-// Shown when a lecture has no imageUrl — swap for a dedicated placeholder asset
-export const LECTURE_FALLBACK_IMAGE = require("../../assets/images/icon.png");
+import * as Application from "expo-application";
 
+// e.g. "v1.0.0 (2)": version name plus native build number
+export const APP_VERSION = `v${Application.nativeApplicationVersion ?? "1.0.0"}${
+  Application.nativeBuildVersion ? ` (${Application.nativeBuildVersion})` : ""
+}`;

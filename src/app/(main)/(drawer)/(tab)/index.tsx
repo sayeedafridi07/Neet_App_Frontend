@@ -1,6 +1,7 @@
 import { getSubjects } from "@/api/subjects.api";
 import Header from "@/components/core/home/Header";
 import SubjectCard, {
+  FullNeetCard,
   SubjectCardSkeleton,
 } from "@/components/core/home/SubjectCard";
 import { AppText } from "@/components/ui/AppText";
@@ -8,7 +9,6 @@ import { toSubject } from "@/data/subjects";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import notifee from "@notifee/react-native";
 import { useQuery } from "@tanstack/react-query";
 import {
   Pressable,
@@ -37,31 +37,6 @@ const HomeScreen = () => {
   const pullToRefresh = usePullToRefresh(refetch);
   const subjects = (response?.data?.subjects ?? []).map(toSubject);
 
-  async function onDisplayNotification() {
-    // Request permissions (required for iOS)
-    await notifee.requestPermission();
-
-    // Create a channel (required for Android)
-    const channelId = await notifee.createChannel({
-      id: "default",
-      name: "Default Channel",
-    });
-
-    // Display a notification
-    await notifee.displayNotification({
-      title: "Notification Title",
-      body: "Main body content of the notification",
-      android: {
-        channelId,
-        smallIcon: "notification_icon", // optional, defaults to 'ic_launcher'.
-        // pressAction is needed if you want the notification to open the app when pressed
-        pressAction: {
-          id: "default",
-        },
-      },
-    });
-  }
-
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <ScrollView
@@ -71,11 +46,7 @@ const HomeScreen = () => {
       >
         <Header />
 
-        <AppText
-          onPress={() => onDisplayNotification()}
-          variant="subtitle"
-          style={styles.sectionTitle}
-        >
+        <AppText variant="subtitle" style={styles.sectionTitle}>
           Your subjects
         </AppText>
 
@@ -98,6 +69,7 @@ const HomeScreen = () => {
             {subjects.map((s) => (
               <SubjectCard key={s.slug} subject={s} />
             ))}
+            <FullNeetCard />
           </View>
         )}
       </ScrollView>

@@ -2,22 +2,18 @@ import { sendOtp } from "@/api/auth.api";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppInput } from "@/components/ui/AppInput";
 import { AppText } from "@/components/ui/AppText";
+import { APP_VERSION } from "@/constants";
 import { WIDE_LOGOS } from "@/constants/logos";
 import { mobileSchema } from "@/schema/auth.schema";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
+import { openPrivacyPolicy, openTerms } from "@/utils/appLinks";
 import { showToast } from "@/utils/toast";
 import { useMutation } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  Keyboard,
-  Linking,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
@@ -202,7 +198,7 @@ const SendOtpScreen = () => {
             <AppText
               style={styles.termsLink}
               variant="link"
-              onPress={() => Linking.openURL("https://example.com/terms")}
+              onPress={openTerms}
             >
               Terms
             </AppText>
@@ -210,16 +206,14 @@ const SendOtpScreen = () => {
             <AppText
               style={styles.termsLink}
               variant="link"
-              onPress={() =>
-                Linking.openURL("https://example.com/privacy-policy")
-              }
+              onPress={openPrivacyPolicy}
             >
               Privacy Policy
             </AppText>
             .
           </AppText>
           <AppText variant="small" style={styles.versionText}>
-            VERSION : 1.0.0
+            {APP_VERSION}
           </AppText>
         </View>
       </KeyboardAwareScrollView>
@@ -326,7 +320,7 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     footer: {
       gap: Spacing.sm,
       paddingHorizontal: Spacing.lg,
-      marginTop: Spacing.xxl,
+      paddingBottom: Spacing.xl,
     },
 
     actions: {

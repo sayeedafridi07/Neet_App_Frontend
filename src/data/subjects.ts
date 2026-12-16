@@ -4,16 +4,19 @@ import type { ApiSubject, Subject, SubjectKey, SubjectMeta } from "@/types";
 export const SUBJECT_META: Record<SubjectKey, SubjectMeta> = {
   "seed-biology": {
     tagline: "Botany · Zoology",
+    learnText: "Listen, revise and practise {subject} your way",
     color: "#1D5FBF",
     icon: "Dna",
   },
   "seed-chemistry": {
     tagline: "Physical · Organic · Inorganic",
+    learnText: "Sharpen your {subject} with practice MCQs",
     color: "#C2410C",
     icon: "FlaskConical",
   },
   "seed-physics": {
     tagline: "Mechanics · Optics · Modern",
+    learnText: "Sharpen your {subject} with practice MCQs",
     color: "#5038A0",
     icon: "Atom",
   },
@@ -22,6 +25,7 @@ export const SUBJECT_META: Record<SubjectKey, SubjectMeta> = {
 // Fallback visuals for subjects the app doesn't know about yet
 const DEFAULT_META: SubjectMeta = {
   tagline: "",
+  learnText: "Practise {subject} your way",
   color: "#1D5FBF",
   icon: "Dna",
 };

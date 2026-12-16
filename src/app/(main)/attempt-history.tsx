@@ -2,7 +2,10 @@ import { getMyAttempts } from "@/api/quizAttempts.api";
 import FilterChips from "@/components/core/performance/FilterChips";
 import { answerColors } from "@/components/core/performance/performanceColors";
 import { Skeleton } from "@/components/core/performance/Skeleton";
-import { EmptyState, InlineError } from "@/components/core/performance/StateViews";
+import {
+  EmptyState,
+  InlineError,
+} from "@/components/core/performance/StateViews";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import AppTopBar from "@/components/ui/AppTopBar";
@@ -14,7 +17,7 @@ import { computeAccuracy, formatCount, formatPercent } from "@/utils/analytics";
 import { formatDate } from "@/utils/format";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -72,6 +75,10 @@ const AttemptHistoryScreen = () => {
   });
 
   const attempts = data?.pages.flatMap((p) => p?.data?.attempts ?? []) ?? [];
+
+  useEffect(() => {
+    console.log("[attempt-history] attempts:", JSON.stringify(attempts, null, 2));
+  }, [data]);
   const total = data?.pages[0]?.data?.pagination?.total;
 
   const pullToRefresh = usePullToRefresh(refetch);
@@ -104,7 +111,11 @@ const AttemptHistoryScreen = () => {
                 ? `${formatCount(total)} attempt${total === 1 ? "" : "s"} · tap one to review`
                 : "Your attempted quizzes. Tap one to review."}
             </AppText>
-            <FilterChips value={type} onChange={setType} options={TYPE_OPTIONS} />
+            <FilterChips
+              value={type}
+              onChange={setType}
+              options={TYPE_OPTIONS}
+            />
           </View>
         }
         contentContainerStyle={styles.listContent}
@@ -166,8 +177,11 @@ const AttemptCard = ({
   const palette = answerColors(colors);
 
   const inProgress = attempt.status === "IN_PROGRESS";
-  const { correctCount: correct, wrongCount: wrong, skippedCount: skipped } =
-    attempt;
+  const {
+    correctCount: correct,
+    wrongCount: wrong,
+    skippedCount: skipped,
+  } = attempt;
   const answeredTotal = correct + wrong + skipped;
   const accuracy = computeAccuracy({
     correctAnswers: correct,
@@ -203,9 +217,14 @@ const AttemptCard = ({
           </AppText>
         </View>
         {inProgress ? (
-          <View style={[styles.pill, { backgroundColor: colors.primary + "1F" }]}>
+          <View
+            style={[styles.pill, { backgroundColor: colors.primary + "1F" }]}
+          >
             <AppIcon name="Play" size={12} color={colors.primary} />
-            <AppText variant="caption" style={[styles.pillText, { color: colors.primary }]}>
+            <AppText
+              variant="caption"
+              style={[styles.pillText, { color: colors.primary }]}
+            >
               Resume
             </AppText>
           </View>
@@ -217,7 +236,10 @@ const AttemptCard = ({
                 /{attempt.quiz.totalMarks}
               </AppText>
             </AppText>
-            <AppText variant="caption" style={[styles.pillText, { color: accent }]}>
+            <AppText
+              variant="caption"
+              style={[styles.pillText, { color: accent }]}
+            >
               {formatPercent(accuracy)}
             </AppText>
           </View>

@@ -319,7 +319,7 @@ const QuizInstructionScreen = () => {
           onPress={() => startQuiz()}
           loading={isStartingQuiz}
         >
-          Start Quiz
+          Start Test
         </AppButton>
       </View>
     </SafeAreaView>

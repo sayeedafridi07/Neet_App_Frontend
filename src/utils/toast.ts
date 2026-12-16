@@ -16,6 +16,5 @@ export const showToast = ({ type, message, title }: ShowToastOptions) => {
     position: "top",
     visibilityTime: 3000,
     autoHide: true,
-    topOffset: 50,
   });
 };

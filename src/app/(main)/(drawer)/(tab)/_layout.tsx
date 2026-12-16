@@ -1,9 +1,14 @@
 import AppIcon from "@/components/ui/AppIcon";
+import { Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TabLayout = () => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  // Keep labels clear of the gesture bar / home indicator
+  const bottomPadding = insets.bottom;
   return (
     <Tabs
       screenOptions={{
@@ -18,10 +23,10 @@ const TabLayout = () => {
           // marginHorizontal: 20,
           // borderRadius: 15,
           borderTopWidth: 0,
+          height: 64 + bottomPadding,
+          paddingTop: Spacing.sm,
+          // paddingBottom: bottomPadding,
           // borderTopColor: colors.primary,
-        },
-        tabBarItemStyle: {
-          paddingVertical: 10,
         },
         tabBarIconStyle: {
           // width: 24,
@@ -44,7 +49,9 @@ const TabLayout = () => {
         name="analysis"
         options={{
           title: "Performance",
-          tabBarIcon: ({ color }) => <AppIcon name="ChartSpline" color={color} />,
+          tabBarIcon: ({ color }) => (
+            <AppIcon name="ChartSpline" color={color} />
+          ),
         }}
       />
       <Tabs.Screen

@@ -1,4 +1,5 @@
 import { toastConfig } from "@/components/ui/AppToast";
+import { OfflineScreen } from "@/components/ui/OfflineScreen";
 import { queryClient } from "@/config/queryClient";
 import { useAppState } from "@/hooks/useAppState";
 import { useNotificationHandlers } from "@/hooks/useNotificationHandlers";
@@ -9,6 +10,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Platform } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
 import Toast from "react-native-toast-message";
@@ -20,7 +22,6 @@ const InitialLayout = () => {
   useNotificationHandlers();
   const { colors } = useTheme();
   const { token, user } = useAuthStore((state) => state);
-
   const isAuthenticated = !!token && !!user?.profileComplete;
   return (
     <>
@@ -42,6 +43,8 @@ const InitialLayout = () => {
         </Stack.Protected>
       </Stack>
 
+      <OfflineScreen />
+
       {/* On iOS, native modals cover the root view; FullWindowOverlay keeps toasts on top */}
       {Platform.OS === "ios" ? (
         <FullWindowOverlay>
@@ -56,10 +59,12 @@ const InitialLayout = () => {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <InitialLayout />
-      </QueryClientProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <InitialLayout />
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

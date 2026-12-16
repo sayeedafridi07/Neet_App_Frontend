@@ -1,7 +1,6 @@
 import { Skeleton } from "@/components/core/performance/Skeleton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
-import { LECTURE_FALLBACK_IMAGE } from "@/constants";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { AudioLecture } from "@/types";
@@ -35,12 +34,18 @@ const AudioLectureCard = ({
       onPress={() => onPress(lecture)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Image
-        source={lecture.imageUrl ?? LECTURE_FALLBACK_IMAGE}
-        style={styles.thumb}
-        contentFit="cover"
-        transition={200}
-      />
+      {lecture.imageUrl?.trim() ? (
+        <Image
+          source={lecture.imageUrl}
+          style={styles.thumb}
+          contentFit="cover"
+          transition={200}
+        />
+      ) : (
+        <View style={[styles.thumb, styles.thumbIcon]}>
+          <AppIcon name="Music" size={20} color={colors.primary} />
+        </View>
+      )}
 
       <View style={styles.info}>
         <View style={styles.titleRow}>
@@ -87,6 +92,11 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       height: 42,
       borderRadius: Radius.xs,
       backgroundColor: colors.border,
+    },
+    thumbIcon: {
+      backgroundColor: colors.primary + "22",
+      alignItems: "center",
+      justifyContent: "center",
     },
     info: { flex: 1, gap: Spacing.xxs },
     titleRow: { flexDirection: "row", alignItems: "center", gap: Spacing.xs },

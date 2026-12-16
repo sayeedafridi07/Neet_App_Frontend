@@ -206,7 +206,7 @@ const QuizResultScreen = () => {
             })
           }
         >
-          Review Answers
+          Review Test
         </AppButton>
         <AppButton
           style={styles.btn}
@@ -217,7 +217,7 @@ const QuizResultScreen = () => {
             })
           }
         >
-          Retake Quiz
+          Next Test
         </AppButton>
       </View>
     </SafeAreaView>

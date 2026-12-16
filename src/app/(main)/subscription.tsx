@@ -113,6 +113,7 @@ const SubscriptionScreen = () => {
         return;
       }
       queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY });
+      queryClient.invalidateQueries({ queryKey: ["my-subscription"] });
       showToast({
         type: "success",
         message: "Payment successful! Premium features are now unlocked.",

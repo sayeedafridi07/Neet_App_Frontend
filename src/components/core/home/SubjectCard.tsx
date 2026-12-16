@@ -50,9 +50,9 @@ const SubjectCard = ({ subject }: { subject: Subject }) => {
         <View style={styles.chips}>
           {(
             [
-              ["Headphones", subject.counts.audioLectures],
-              ["AudioLines", subject.counts.keywordRevisions],
               ["BookOpenCheck", subject.counts.quizzes],
+              ["Headphones", subject.counts.audioLectures],
+              ["Key", subject.counts.keywordRevisions],
             ] as const
           )
             .filter(([, count]) => count > 0)
@@ -78,6 +78,63 @@ const SubjectCard = ({ subject }: { subject: Subject }) => {
 };
 
 export default SubjectCard;
+
+/** CTA card for full-syllabus NEET mock tests — opens the Test Series tab. */
+export const FullNeetCard = () => {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
+  return (
+    <Pressable
+      onPress={() => router.push("/test-series")}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: FULL_NEET_COLOR },
+        pressed && { transform: [{ scale: 0.98 }], opacity: 0.92 },
+      ]}
+    >
+      <View style={styles.cardShade} pointerEvents="none" />
+
+      <View style={styles.artTile} pointerEvents="none">
+        <AppIcon
+          name="ClipboardCheck"
+          size={72}
+          color={styles.cardTitle.color}
+          strokeWidth={1.5}
+        />
+      </View>
+
+      <View style={styles.cardTop}>
+        <AppText variant="display" style={styles.cardTitle}>
+          Full NEET
+        </AppText>
+        <AppText variant="small" style={styles.cardTagline}>
+          Full-length mock tests across all subjects
+        </AppText>
+      </View>
+
+      <View style={styles.cardBottom}>
+        <View style={styles.chips}>
+          <View style={styles.chip}>
+            <AppIcon name="Timer" size={14} color={colors.onCard} />
+            <AppText variant="caption" style={styles.chipText}>
+              Test Series
+            </AppText>
+          </View>
+        </View>
+        <View style={styles.playButton}>
+          <AppIcon
+            name="ArrowUpRight"
+            size={24}
+            color={styles.playIcon.color}
+          />
+        </View>
+      </View>
+    </Pressable>
+  );
+};
+
+const FULL_NEET_COLOR = "#0F766E";
 
 /** Placeholder matching SubjectCard's layout. */
 export const SubjectCardSkeleton = () => {
@@ -127,11 +184,6 @@ const createStyles = (colors: Colors) =>
       alignItems: "center",
       justifyContent: "center",
       transform: [{ rotate: "22deg" }],
-      shadowColor: colors.shadow,
-      shadowOpacity: 0.4,
-      shadowRadius: 10,
-      shadowOffset: { width: 0, height: 6 },
-      elevation: 8,
     },
     cardTop: { maxWidth: "70%" },
     cardTitle: {

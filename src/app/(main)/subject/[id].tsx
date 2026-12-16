@@ -3,9 +3,9 @@ import { Skeleton } from "@/components/core/performance/Skeleton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { toSubject } from "@/data/subjects";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import {
@@ -24,7 +24,7 @@ type Row = {
   count: number;
   title: string;
   meta: string;
-  icon: "Headphones" | "AudioLines" | "BookOpenCheck";
+  icon: "Headphones" | "Key" | "BookOpenCheck";
   variant: "filled" | "tint" | "outline";
   href: Href;
 };
@@ -106,9 +106,9 @@ const SubjectDetailScreen = () => {
       {
         key: "keywords",
         count: subject.counts.keywordRevisions,
-        title: "Audio Keywords",
-        meta: `Revision · ${subject.counts.keywordRevisions} keyword sets`,
-        icon: "AudioLines",
+        title: "Keyword Revision",
+        meta: `Revision · ${subject.counts.keywordRevisions} keywords`,
+        icon: "Key",
         variant: "tint",
         href: {
           pathname: "/keyword-revision",
@@ -189,7 +189,7 @@ const SubjectDetailScreen = () => {
               Start learning
             </AppText>
             <AppText variant="small" style={styles.sectionSubtitle}>
-              Listen, revise and practise {subject.title} your way
+              {subject.learnText.replace("{subject}", subject.title)}
             </AppText>
           </View>
           {rows.map((row) => (

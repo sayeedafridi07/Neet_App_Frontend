@@ -7,7 +7,8 @@ import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { DrawerActions } from "expo-router/react-navigation";
+import { router, useNavigation } from "expo-router";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
@@ -27,6 +28,7 @@ const Header = () => {
   const { colors, theme } = useTheme();
   const styles = createStyles(colors);
   const user = useAuthStore((state) => state.user);
+  const navigation = useNavigation();
 
   const { data: unread } = useQuery({
     queryKey: unreadCountQueryKey,
@@ -35,16 +37,22 @@ const Header = () => {
   });
 
   const name = user?.name?.trim() || "Student";
-  const initial = name[0].toUpperCase();
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <View style={styles.avatar}>
-          <AppText variant="cardTitle" style={styles.avatarText}>
-            {initial}
-          </AppText>
-        </View>
+        <TouchableOpacity
+          style={styles.bell}
+          activeOpacity={0.7}
+          onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+        >
+          <AppIcon
+            name="Menu"
+            size={22}
+            strokeWidth={2.5}
+            color={colors.primary}
+          />
+        </TouchableOpacity>
 
         <Image
           source={WIDE_LOGOS[theme]}
@@ -107,15 +115,6 @@ const createStyles = (colors: Colors) =>
       alignItems: "center",
     },
     userText: { gap: Spacing.xs },
-    avatar: {
-      width: 48,
-      height: 48,
-      borderRadius: Radius.full,
-      backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    avatarText: { color: colors.onPrimary },
     greeting: { color: colors.textSecondary },
     name: { color: colors.text },
     bell: {

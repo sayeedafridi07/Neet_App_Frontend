@@ -1,8 +1,10 @@
 import { register } from "@/api/auth.api";
 import { AppButton } from "@/components/ui/AppButton";
+import { AppDropdown } from "@/components/ui/AppDropdown";
 import { AppInput } from "@/components/ui/AppInput";
 import { AppText } from "@/components/ui/AppText";
 import AppTopBar from "@/components/ui/AppTopBar";
+import { CITIES, TARGET_YEARS } from "@/constants/profileOptions";
 import { registerSchema } from "@/schema/auth.schema";
 import { useAuthStore } from "@/store/authStore";
 import { Spacing } from "@/theme";
@@ -24,8 +26,6 @@ const CompleteProfile = () => {
     targetYear: "",
   });
   const schoolRef = useRef<TextInput>(null);
-  const cityRef = useRef<TextInput>(null);
-  const targetYearRef = useRef<TextInput>(null);
   const [errors, setErrors] = useState<
     Partial<Record<keyof typeof formData, string | undefined>>
   >({});
@@ -110,32 +110,25 @@ const CompleteProfile = () => {
             value={formData.schoolName}
             onChangeText={(text) => handleOnChange("schoolName", text)}
             placeholder="School Name"
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => cityRef.current?.focus()}
+            returnKeyType="done"
             error={errors?.schoolName}
           />
-          <AppInput
-            ref={cityRef}
+          <AppDropdown
             label="City"
             value={formData.city}
-            onChangeText={(text) => handleOnChange("city", text)}
-            placeholder="City"
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => targetYearRef.current?.focus()}
+            options={CITIES}
+            onChange={(value) => handleOnChange("city", value)}
+            placeholder="Select your city"
+            searchable
+            allowCustom
             error={errors?.city}
           />
-          <AppInput
-            ref={targetYearRef}
+          <AppDropdown
             label="Target Year"
             value={formData.targetYear}
-            onChangeText={(text) => handleOnChange("targetYear", text)}
-            placeholder="Target Year"
-            keyboardType="number-pad"
-            maxLength={4}
-            returnKeyType="done"
-            onSubmitEditing={handleSubmit}
+            options={TARGET_YEARS}
+            onChange={(value) => handleOnChange("targetYear", value)}
+            placeholder="Select target year"
             error={errors?.targetYear}
           />
         </View>

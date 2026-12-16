@@ -9,6 +9,8 @@ export interface SubjectCounts {
 /** Local-only visuals for a subject (not returned by the API) */
 export type SubjectMeta = {
   tagline: string;
+  /** Subtitle under "Start learning" on the subject screen; "{subject}" is replaced with the title */
+  learnText: string;
   color: string; // card background
   icon: "Dna" | "FlaskConical" | "Atom";
 };
