@@ -62,7 +62,10 @@ const SCRIPT = `
     send({t:'ready'});`;
 
 const buildBody = (p: Pick<Props, "question" | "imageUrl" | "options">) =>
-  `${questionHtml(p.question, p.imageUrl)}<div class="row"><span class="label">Options:</span>
+  // NUMERICAL questions have no options; the answer input is native.
+  p.options.length === 0
+    ? questionHtml(p.question, p.imageUrl)
+    : `${questionHtml(p.question, p.imageUrl)}<div class="row"><span class="label">Options:</span>
 <span class="clear" style="visibility:hidden">Clear response</span></div>
 <div class="opts">${p.options
     .map((o, i) =>

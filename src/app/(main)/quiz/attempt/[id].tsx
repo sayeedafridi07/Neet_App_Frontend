@@ -6,6 +6,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import AppTopBar from "@/components/ui/AppTopBar";
+import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import {
@@ -15,17 +16,22 @@ import {
   type QuizPaletteStatus,
   type StartQuizAttemptData,
 } from "@/types";
+import {
+  sanitizeNumericalInput,
+  toSavableNumericalAnswer,
+} from "@/utils/numericalAnswer";
 import { showToast } from "@/utils/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Alert,
   BackHandler,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  TextInput,
   View,
 } from "react-native";
 import {
@@ -40,19 +46,22 @@ const isMarked = (status?: QuizAnswerStatus) =>
   status === QUIZ_ANSWER_STATUS.MARKED_AND_ANSWERED;
 
 /** Same rule the backend uses to derive status from a save. */
-const statusFor = (
-  selectedOptionId: string | null,
-  marked: boolean,
-): QuizAnswerStatus => {
+const statusFor = (answered: boolean, marked: boolean): QuizAnswerStatus => {
   if (marked) {
-    return selectedOptionId
+    return answered
       ? QUIZ_ANSWER_STATUS.MARKED_AND_ANSWERED
       : QUIZ_ANSWER_STATUS.MARKED;
   }
-  return selectedOptionId
+  return answered
     ? QUIZ_ANSWER_STATUS.ANSWERED
     : QUIZ_ANSWER_STATUS.NOT_ANSWERED;
 };
+
+const isAnswered = (a: QuizAttemptAnswer) =>
+  !!a.selectedOptionId || !!a.numericalAnswer;
+
+/** Debounce for saving typed numerical answers. */
+const NUMERICAL_SAVE_DELAY_MS = 500;
 
 const errorMessage = (error: unknown, fallback: string) =>
   (isAxiosError(error) && error.response?.data?.message) || fallback;
@@ -92,6 +101,7 @@ const QuizAttemptScreen = () => {
           questionId: q.id,
           questionOrder: i + 1,
           selectedOptionId: null,
+          numericalAnswer: null,
           status: QUIZ_ANSWER_STATUS.NOT_ANSWERED,
         },
     ),
@@ -99,8 +109,22 @@ const QuizAttemptScreen = () => {
   const [visited, setVisited] = useState<Set<number>>(() => new Set([0]));
   const [showPalette, setShowPalette] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sheet, setSheet] = useState<"submit" | "exit" | null>(null);
+
+  // Text in each numerical input, by question id. Kept apart from `answers`
+  // (what the server has) so a failed save never wipes what was typed.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draftsRef = useRef(drafts);
 
   const scrollRef = useRef<ScrollView>(null);
+  // Latest answers (kept in step by saveAnswer) for async code (debounce timer, flush) that outlives renders.
+  const answersRef = useRef(answers);
+  // Saves run one at a time so an older value can't land after a newer one.
+  const saveChain = useRef<Promise<void>>(Promise.resolve());
+  const pendingNumerical = useRef<{
+    index: number;
+    timer: ReturnType<typeof setTimeout>;
+  } | null>(null);
 
   const title = quiz?.title ?? "Quiz";
   const currentQuestion = questions[currentIndex];
@@ -119,37 +143,111 @@ const QuizAttemptScreen = () => {
       return updated;
     });
 
-  const saveAnswer = async (
-    selectedOptionId: string | null,
-    marked: boolean,
-  ) => {
-    const index = currentIndex;
-    const prevAnswer = answers[index];
+  const isNumericalAt = (index: number) =>
+    questions[index]?.type === "NUMERICAL";
+
+  /**
+   * Saves question `index`. `value` is the option id (MCQ) or the numerical
+   * answer string (NUMERICAL); null clears it.
+   */
+  const saveAnswer = (index: number, value: string | null, marked: boolean) => {
+    const numerical = isNumericalAt(index);
+    const prevAnswer = answersRef.current[index];
+    const nextAnswer: QuizAttemptAnswer = {
+      ...prevAnswer,
+      ...(numerical
+        ? { numericalAnswer: value }
+        : { selectedOptionId: value }),
+      status: statusFor(!!value, marked),
+    };
+    // Nothing changed — skip the request.
+    if (
+      prevAnswer.status === nextAnswer.status &&
+      prevAnswer.selectedOptionId === nextAnswer.selectedOptionId &&
+      (prevAnswer.numericalAnswer ?? null) ===
+        (nextAnswer.numericalAnswer ?? null)
+    ) {
+      return saveChain.current;
+    }
 
     // Optimistic UI update
-    setAnswerAt(index, {
-      ...prevAnswer,
-      selectedOptionId,
-      status: statusFor(selectedOptionId, marked),
-    });
+    setAnswerAt(index, nextAnswer);
+    answersRef.current = answersRef.current.map((a, i) =>
+      i === index ? nextAnswer : a,
+    );
 
-    try {
-      await saveQuizAnswer(attemptId, {
-        questionId: prevAnswer.questionId,
-        selectedOptionId,
-        markedForReview: marked,
-      });
-    } catch (e) {
-      setAnswerAt(index, prevAnswer); // roll back so the screen matches what's saved
-      showToast({
-        type: "error",
-        message: errorMessage(e, "Check your connection and try again."),
-      });
-    }
+    saveChain.current = saveChain.current.then(async () => {
+      try {
+        await saveQuizAnswer(attemptId, {
+          questionId: prevAnswer.questionId,
+          markedForReview: marked,
+          ...(numerical
+            ? { numericalAnswer: value }
+            : { selectedOptionId: value }),
+        });
+      } catch (e) {
+        // Roll back so the palette matches what's saved. Typed numerical
+        // text stays in `drafts` so the student can correct it.
+        setAnswerAt(index, prevAnswer);
+        answersRef.current = answersRef.current.map((a, i) =>
+          i === index ? prevAnswer : a,
+        );
+        showToast({
+          type: "error",
+          message: errorMessage(e, "Check your connection and try again."),
+        });
+      }
+    });
+    return saveChain.current;
   };
+
+  /** Saves a debounced numerical answer now, then waits for all saves. */
+  const flushPendingSaves = () => {
+    const pending = pendingNumerical.current;
+    if (pending) {
+      clearTimeout(pending.timer);
+      pendingNumerical.current = null;
+      const q = questions[pending.index];
+      const answer = answersRef.current[pending.index];
+      saveAnswer(
+        pending.index,
+        toSavableNumericalAnswer(draftsRef.current[q.id] ?? ""),
+        isMarked(answer.status),
+      );
+    }
+    return saveChain.current;
+  };
+
+  const numericalTextAt = (index: number) => {
+    const q = questions[index];
+    return draftsRef.current[q.id] ?? answers[index]?.numericalAnswer ?? "";
+  };
+
+  const handleNumericalChange = (text: string) => {
+    const index = currentIndex;
+    const value = sanitizeNumericalInput(text);
+    const next = { ...draftsRef.current, [questions[index].id]: value };
+    draftsRef.current = next;
+    setDrafts(next);
+
+    if (pendingNumerical.current) clearTimeout(pendingNumerical.current.timer);
+    pendingNumerical.current = {
+      index,
+      timer: setTimeout(flushPendingSaves, NUMERICAL_SAVE_DELAY_MS),
+    };
+  };
+
+  // Don't fire a save after leaving the screen.
+  useEffect(
+    () => () => {
+      if (pendingNumerical.current) clearTimeout(pendingNumerical.current.timer);
+    },
+    [],
+  );
 
   const goTo = (index: number) => {
     if (index < 0 || index >= questions.length) return;
+    flushPendingSaves();
     setVisited((prev) => new Set(prev).add(index));
     setCurrentIndex(index);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -158,19 +256,41 @@ const QuizAttemptScreen = () => {
   const handleSelectOption = (optionId: string) => {
     // Tapping the selected option again clears it.
     const next = currentAnswer.selectedOptionId === optionId ? null : optionId;
-    saveAnswer(next, isMarked(currentAnswer.status));
+    saveAnswer(currentIndex, next, isMarked(currentAnswer.status));
   };
 
-  const handleMarkForReview = () =>
-    saveAnswer(currentAnswer.selectedOptionId, !isMarked(currentAnswer.status));
+  const currentValue = () =>
+    isNumericalAt(currentIndex)
+      ? toSavableNumericalAnswer(numericalTextAt(currentIndex))
+      : currentAnswer.selectedOptionId;
 
-  const handleClearResponse = () =>
-    saveAnswer(null, isMarked(currentAnswer.status));
+  const handleMarkForReview = () => {
+    if (pendingNumerical.current?.index === currentIndex) {
+      clearTimeout(pendingNumerical.current.timer);
+      pendingNumerical.current = null;
+    }
+    saveAnswer(currentIndex, currentValue(), !isMarked(currentAnswer.status));
+  };
+
+  const handleClearResponse = () => {
+    if (isNumericalAt(currentIndex)) {
+      if (pendingNumerical.current?.index === currentIndex) {
+        clearTimeout(pendingNumerical.current.timer);
+        pendingNumerical.current = null;
+      }
+      const next = { ...draftsRef.current, [currentQuestion.id]: "" };
+      draftsRef.current = next;
+      setDrafts(next);
+    }
+    saveAnswer(currentIndex, null, isMarked(currentAnswer.status));
+  };
 
   const submit = async () => {
     if (isSubmitting) return;
     try {
       setIsSubmitting(true);
+      // The last typed answer must reach the server before submitting.
+      await flushPendingSaves();
       const res = await submitQuizAttempt(attemptId);
       // Progress (completed sets / %) changed — refetch quiz lists & detail.
       queryClient.invalidateQueries({ queryKey: ["quizzes"] });
@@ -192,27 +312,14 @@ const QuizAttemptScreen = () => {
     }
   };
 
-  const confirmSubmit = () => {
-    const answered = answers.filter((a) => a.selectedOptionId).length;
-    Alert.alert(
-      "Submit quiz?",
-      `Answered: ${answered}\nUnanswered: ${answers.length - answered}\n\nYou can't change answers after submitting.`,
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "Submit", style: "destructive", onPress: submit },
-      ],
-    );
+  const confirmSubmit = async () => {
+    await flushPendingSaves();
+    setSheet("submit");
   };
 
   const confirmExit = () => {
-    Alert.alert(
-      "Leave quiz?",
-      "Your answers are saved and the timer keeps running. Start the quiz again to resume.",
-      [
-        { text: "Stay", style: "cancel" },
-        { text: "Leave", style: "destructive", onPress: () => router.back() },
-      ],
-    );
+    flushPendingSaves();
+    setSheet("exit");
     return true;
   };
 
@@ -238,12 +345,28 @@ const QuizAttemptScreen = () => {
     );
   }
 
+  const answeredCount = answers.filter(isAnswered).length;
+  const markedCount = answers.filter((a) => isMarked(a.status)).length;
+  const submitStats = [
+    { label: "Answered", value: answeredCount, color: colors.success },
+    { label: "Marked", value: markedCount, color: colors.warning },
+    {
+      label: "Unanswered",
+      value: answers.length - answeredCount,
+      color: colors.textMuted,
+    },
+  ];
+
   const progress = ((currentIndex + 1) / questions.length) * 100;
   const marked = isMarked(currentAnswer.status);
   const isLast = currentIndex === questions.length - 1;
-  const options = [...currentQuestion.options].sort(
-    (a, b) => a.order - b.order,
-  );
+  const isNumerical = currentQuestion.type === "NUMERICAL";
+  const numericalText = isNumerical
+    ? (drafts[currentQuestion.id] ?? currentAnswer.numericalAnswer ?? "")
+    : "";
+  const options = isNumerical
+    ? []
+    : [...currentQuestion.options].sort((a, b) => a.order - b.order);
 
   return (
     <SafeAreaView
@@ -293,6 +416,8 @@ const QuizAttemptScreen = () => {
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         <QuestionWebView
           question={currentQuestion.question}
@@ -306,6 +431,44 @@ const QuizAttemptScreen = () => {
             .flatMap((q) => [q.imageUrl, ...q.options.map((o) => o.imageUrl)])
             .filter((u): u is string => !!u)}
         />
+
+        {isNumerical && (
+          <View style={styles.numerical}>
+            <View style={styles.row}>
+              <AppText variant="smallBold" style={styles.optionsLabel}>
+                Your answer:
+              </AppText>
+              {numericalText !== "" && (
+                <Pressable onPress={handleClearResponse} hitSlop={8}>
+                  <AppText variant="small" style={styles.clearText}>
+                    Clear response
+                  </AppText>
+                </Pressable>
+              )}
+            </View>
+            <TextInput
+              key={currentQuestion.id}
+              value={numericalText}
+              onChangeText={handleNumericalChange}
+              onBlur={flushPendingSaves}
+              placeholder="Enter a numerical value"
+              placeholderTextColor={colors.textMuted}
+              // iOS decimal-pad has no minus key.
+              keyboardType={
+                Platform.OS === "ios" ? "numbers-and-punctuation" : "numeric"
+              }
+              autoCorrect={false}
+              autoCapitalize="none"
+              spellCheck={false}
+              returnKeyType="done"
+              maxLength={20}
+              style={[
+                styles.numericalInput,
+                numericalText !== "" && styles.numericalInputFilled,
+              ]}
+            />
+          </View>
+        )}
       </ScrollView>
 
       <View style={styles.footer}>
@@ -318,7 +481,10 @@ const QuizAttemptScreen = () => {
           Previous
         </AppButton>
         <Pressable
-          onPress={() => setShowPalette(true)}
+          onPress={() => {
+            flushPendingSaves();
+            setShowPalette(true);
+          }}
           style={styles.paletteBtn}
         >
           <AppIcon name="LayoutGrid" size={24} color={colors.onPrimary} />
@@ -347,6 +513,47 @@ const QuizAttemptScreen = () => {
         statuses={paletteStatuses}
         currentIndex={currentIndex}
         onSelect={goTo}
+      />
+
+      <ConfirmSheet
+        visible={sheet === "submit"}
+        icon="Send"
+        title="Submit quiz?"
+        message="You can't change your answers after submitting."
+        confirmLabel="Submit"
+        cancelLabel="Keep answering"
+        loading={isSubmitting}
+        onConfirm={submit}
+        onCancel={() => setSheet(null)}
+      >
+        <View style={styles.sheetStats}>
+          {submitStats.map((s) => (
+            <View key={s.label} style={styles.sheetStat}>
+              <AppText variant="subtitle" style={{ color: s.color }}>
+                {s.value}
+              </AppText>
+              <AppText variant="caption" style={styles.muted}>
+                {s.label}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      </ConfirmSheet>
+
+      <ConfirmSheet
+        visible={sheet === "exit"}
+        icon="LogOut"
+        tone="error"
+        title="Leave quiz?"
+        message="Your answers are saved and the timer keeps running. Start the quiz again to resume."
+        confirmLabel="Leave"
+        cancelLabel="Stay"
+        confirmVariant="danger"
+        onConfirm={() => {
+          setSheet(null);
+          router.back();
+        }}
+        onCancel={() => setSheet(null)}
       />
     </SafeAreaView>
   );
@@ -406,6 +613,21 @@ const createStyles = (colors: Colors) =>
       marginBottom: Spacing.xl,
     },
     optionsLabel: { color: colors.primary },
+    numerical: { gap: Spacing.md, marginTop: Spacing.lg },
+    numericalInput: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: Radius.md,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.md,
+      fontSize: 16,
+      color: colors.text,
+      backgroundColor: colors.background,
+    },
+    numericalInputFilled: {
+      borderColor: colors.primary,
+      backgroundColor: colors.surface,
+    },
     clearText: { color: colors.error },
 
     options: { gap: Spacing.md, marginTop: Spacing.md },
@@ -454,6 +676,15 @@ const createStyles = (colors: Colors) =>
       borderTopColor: colors.border,
     },
     navBtn: { flex: 1 },
+    sheetStats: {
+      flexDirection: "row",
+      alignSelf: "stretch",
+      marginTop: Spacing.lg,
+      paddingVertical: Spacing.md,
+      borderRadius: Radius.md,
+      backgroundColor: colors.surface,
+    },
+    sheetStat: { flex: 1, alignItems: "center", gap: Spacing.xxs },
     paletteBtn: {
       padding: Spacing.sm,
       borderRadius: Radius.md,

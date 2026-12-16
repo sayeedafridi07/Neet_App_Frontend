@@ -26,8 +26,12 @@ export interface QuizPlayOption {
   order: number;
 }
 
+export type QuizQuestionType = "MCQ" | "NUMERICAL";
+
 export interface QuizPlayQuestion {
   id: string;
+  /** Missing on older payloads — treat as "MCQ". */
+  type?: QuizQuestionType;
   question: string;
   imageUrl: string | null;
   options: QuizPlayOption[];
@@ -37,6 +41,8 @@ export interface QuizAttemptAnswer {
   questionId: string;
   questionOrder: number;
   selectedOptionId: string | null;
+  /** NUMERICAL only — kept as a string, never parsed to a number. */
+  numericalAnswer?: string | null;
   status: QuizAnswerStatus;
 }
 
@@ -68,12 +74,13 @@ export interface StartQuizAttemptData {
 }
 
 /** PATCH /quizzes/attempts/:attemptId/answers — status is derived server-side */
-export interface SaveAnswerPayload {
+export type SaveAnswerPayload = {
   questionId: string;
-  /** null clears the selection */
-  selectedOptionId: string | null;
   markedForReview: boolean;
-}
+} & (
+  | { /** MCQ — null clears */ selectedOptionId: string | null }
+  | { /** NUMERICAL — null clears */ numericalAnswer: string | null }
+);
 
 /** POST /quizzes/attempts/:attemptId/submit */
 export interface QuizAttemptSummary {
@@ -98,6 +105,11 @@ export interface QuizResultOption extends QuizPlayOption {
 
 export interface QuizResultQuestion {
   id: string;
+  type?: QuizQuestionType;
+  numericalAnswer?: string | null;
+  correctNumericalAnswer?: string | null;
+  /** "0" means an exact match was required */
+  numericalTolerance?: string | null;
   questionOrder: number;
   question: string;
   imageUrl: string | null;

@@ -1,6 +1,7 @@
 import { toHtml } from "@/components/common/RichText";
 import { useTheme } from "@/theme/use-theme";
 import type { QuizResultQuestion } from "@/types";
+import { trimTrailingZeros } from "@/utils/numericalAnswer";
 import { memo, useMemo, useState } from "react";
 import { View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
@@ -8,6 +9,7 @@ import {
   autoHeight,
   baseCss,
   type Colors,
+  esc,
   imgTag,
   letterFor,
   optionHtml,
@@ -29,9 +31,36 @@ const css = (c: Colors) => `${baseCss(c)}
   .icon{font-weight:700;width:18px;text-align:center;}
   .exp{margin-top:16px;padding:16px;border-radius:12px;background:${c.surface};
     border-left:4px solid ${c.primary};display:flex;flex-direction:column;gap:4px;}
+  .num{display:flex;flex-direction:column;gap:12px;margin-top:12px;}
+  .num .opt{justify-content:space-between;}
+  .num .val{font-weight:700;}
   .sm{font-size:14px;line-height:20px;font-weight:400;}`;
 
+const numericalHtml = (item: QuizResultQuestion) => {
+  const mine = item.numericalAnswer;
+  const mineCls =
+    item.result === "CORRECT" ? "ok" : item.result === "WRONG" ? "bad" : "";
+  const icon =
+    item.result === "CORRECT" ? "✓" : item.result === "WRONG" ? "✕" : "";
+  const correct = item.correctNumericalAnswer
+    ? trimTrailingZeros(item.correctNumericalAnswer)
+    : "—";
+  const tol = item.numericalTolerance
+    ? trimTrailingZeros(item.numericalTolerance)
+    : "0";
+  const correctText = tol === "0" ? correct : `${correct} ± ${tol}`;
+
+  return `<div class="num">
+<div class="opt ${mineCls}"><div class="body"><div class="mine">Your answer</div>
+<div class="val">${mine ? esc(mine) : "Not answered"}</div></div>${
+    icon ? `<span class="icon">${icon}</span>` : ""
+  }</div>
+<div class="opt ok"><div class="body"><div class="mine">Correct answer</div>
+<div class="val">${esc(correctText)}</div></div></div></div>`;
+};
+
 const buildHtml = (item: QuizResultQuestion, c: Colors) => {
+  const isNumerical = item.type === "NUMERICAL";
   const options = [...item.options]
     .sort((a, b) => a.order - b.order)
     .map((o, i) => {
@@ -58,7 +87,11 @@ const buildHtml = (item: QuizResultQuestion, c: Colors) => {
 
   return page(
     css(c),
-    `${questionHtml(item.question, item.imageUrl)}<div class="label">Options:</div><div class="opts">${options}</div>${explanation}`,
+    `${questionHtml(item.question, item.imageUrl)}${
+      isNumerical
+        ? numericalHtml(item)
+        : `<div class="label">Options:</div><div class="opts">${options}</div>`
+    }${explanation}`,
     "post();",
   );
 };

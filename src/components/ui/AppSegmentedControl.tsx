@@ -66,10 +66,7 @@ const AppSegmentedControl = <T extends string | number>({
     setWidth(e.nativeEvent.layout.width);
 
   return (
-    <View
-      onLayout={onLayout}
-      style={[styles.container, style]}
-    >
+    <View onLayout={onLayout} style={[styles.container, style]}>
       {width > 0 && (
         <Animated.View
           style={[styles.indicator, { width: segmentWidth }, indicatorStyle]}
@@ -133,6 +130,7 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     crown: { width: 28, height: 28 },
     label: {
       color: colors.text,
+      textAlign: "center",
     },
     labelSelected: {
       color: colors.primary,

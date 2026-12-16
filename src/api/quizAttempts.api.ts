@@ -31,7 +31,7 @@ export const startQuizAttempt = async (
   const { data } = await apiConnector({
     method: "POST",
     url: START_ATTEMPT_API(quizId),
-    bodyData: durationMinutes != null ? { durationMinutes } : undefined,
+    bodyData: durationMinutes != null ? { durationMinutes } : {},
   });
   return data;
 };
