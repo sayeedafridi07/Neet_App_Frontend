@@ -176,35 +176,39 @@ const NotificationCard = ({
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
+        !n.isRead && styles.unreadCard,
         pressed && styles.pressed,
       ]}
     >
+      {!n.isRead && <View style={styles.unreadDot} />}
       <View style={styles.cardBody}>
         <View style={styles.titleRow}>
           <AppText
-            variant="bodyMedium"
+            variant={n.isRead ? "default" : "bodyMedium"}
             numberOfLines={2}
-            style={[styles.text, styles.title, !n.isRead && styles.unreadTitle]}
+            style={[styles.text, styles.title]}
           >
             {n.title}
           </AppText>
-          {!!n.sentAt && (
-            <AppText variant="caption" style={styles.muted}>
-              {formatRelativeTime(n.sentAt)}
-            </AppText>
-          )}
         </View>
-        <AppText variant="small" style={styles.secondary} numberOfLines={3}>
+        <AppText variant="small" style={styles.secondary}>
           {n.body}
         </AppText>
       </View>
       {!!n.imageUrl && (
         <Image
           source={n.imageUrl}
+          placeholder={{ blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj" }}
+          placeholderContentFit="cover"
           style={styles.image}
           contentFit="cover"
           transition={200}
         />
+      )}
+      {!!n.sentAt && (
+        <AppText variant="caption" style={[styles.muted, styles.time]}>
+          {formatRelativeTime(n.sentAt)}
+        </AppText>
       )}
     </Pressable>
   );
@@ -229,17 +233,25 @@ const createStyles = (colors: Colors) =>
       padding: Spacing.lg,
       borderRadius: Radius.lg,
       backgroundColor: colors.background,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.08,
-      shadowRadius: 8,
-      elevation: 3,
+      borderWidth: 1,
+      borderBottomWidth: 4,
+      borderColor: colors.border,
+    },
+    unreadCard: { borderColor: colors.primary },
+    unreadDot: {
+      position: "absolute",
+      top: Spacing.sm,
+      right: Spacing.sm,
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.primary,
     },
     pressed: { opacity: 0.7 },
     cardBody: { gap: Spacing.xs },
     titleRow: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
     title: { flex: 1 },
-    unreadTitle: { fontWeight: "700" },
+    time: { alignSelf: "flex-end" },
     image: {
       width: "100%",
       aspectRatio: 2,

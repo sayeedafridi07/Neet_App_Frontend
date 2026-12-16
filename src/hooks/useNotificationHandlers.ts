@@ -52,6 +52,7 @@ export const useNotificationHandlers = () => {
           data: remoteMessage.data,
           android: {
             channelId: "default",
+            smallIcon: "notification_icon",
             importance: AndroidImportance.HIGH,
             showTimestamp: true,
             color: colors.primary,

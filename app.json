@@ -55,7 +55,14 @@
         }
       ],
       "@react-native-firebase/app",
-      "@react-native-firebase/messaging"
+      "@react-native-firebase/messaging",
+      [
+        "expo-notifications",
+        {
+          "icon": "./src/assets/images/icon.png",
+          "color": "#2383E2"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
