@@ -1,0 +1,280 @@
+import AnswerBreakdownCard from "@/components/core/performance/AnswerBreakdownCard";
+import FilterChips from "@/components/core/performance/FilterChips";
+import PerformanceSummaryGrid from "@/components/core/performance/PerformanceSummaryGrid";
+import SectionHeader from "@/components/core/performance/SectionHeader";
+import {
+  PerformanceSkeleton,
+  SkeletonCard,
+} from "@/components/core/performance/Skeleton";
+import {
+  EmptyState,
+  InlineError,
+} from "@/components/core/performance/StateViews";
+import SubjectPerformanceCard from "@/components/core/performance/SubjectPerformanceCard";
+import AppIcon from "@/components/ui/AppIcon";
+import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
+import { AppText } from "@/components/ui/AppText";
+import { useClasses } from "@/hooks/useClasses";
+import { usePerformanceOverview } from "@/hooks/usePerformanceAnalytics";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { Radius, Spacing } from "@/theme";
+import { useTheme } from "@/theme/use-theme";
+import type { AnalyticsPeriod, SubjectAnalytics, TrendGroupBy } from "@/types";
+import { PERIOD_OPTIONS, resolveGroupBy } from "@/utils/analytics";
+import { router } from "expo-router";
+import { useState } from "react";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+type Colors = ReturnType<typeof useTheme>["colors"];
+
+const ALL_CLASSES = "all";
+const DEFAULT_PERIOD: AnalyticsPeriod = "30d";
+
+const PerformanceScreen = () => {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
+  const [period, setPeriod] = useState<AnalyticsPeriod>(DEFAULT_PERIOD);
+  const [classFilter, setClassFilter] = useState(ALL_CLASSES);
+  const [preferredGroupBy, setPreferredGroupBy] = useState<TrendGroupBy>();
+  const groupBy = resolveGroupBy(period, preferredGroupBy);
+  const classId = classFilter === ALL_CLASSES ? undefined : classFilter;
+
+  const { classes } = useClasses();
+  const classChips = [
+    { label: "All Classes", value: ALL_CLASSES },
+    ...classes.map((c) => ({ label: c.name, value: c.id })),
+  ];
+
+  const { overview, subjects, trends, refetchAll } = usePerformanceOverview({
+    period,
+    classId,
+    groupBy,
+  });
+
+  const pullToRefresh = usePullToRefresh(refetchAll);
+
+  const { data: overviewData } = overview;
+  const { data: subjectList = [] } = subjects;
+  const { data: trendData } = trends;
+
+  const isFiltered = period !== "all" || !!classId;
+
+  const hasNoPractice =
+    !!overviewData &&
+    overviewData.completedAttempts === 0 &&
+    overviewData.attemptedQuestions === 0;
+
+  const isUpdating = overview.isPlaceholderData || subjects.isPlaceholderData;
+
+  const resetFilters = () => {
+    setPeriod("all");
+    setClassFilter(ALL_CLASSES);
+  };
+
+  const startPractising = () => {
+    const subjectId = subjectList[0]?.subjectId;
+    if (subjectId)
+      router.push({ pathname: "/mcq-practice", params: { subjectId } });
+    else router.navigate("/");
+  };
+
+  const openSubject = (item: SubjectAnalytics) =>
+    router.push({
+      pathname: "/performance/[subjectId]",
+      params: {
+        subjectId: item.subjectId,
+        name: item.subjectName,
+        slug: item.subjectName.toLowerCase(),
+        period,
+        ...(classId ? { classId } : {}),
+      },
+    });
+
+  const renderBody = () => {
+    // First load
+    if (!overviewData && overview.isLoading) {
+      return <PerformanceSkeleton variant="overview" />;
+    }
+
+    // Nothing usable came back
+    if (!overviewData && overview.isError && !subjects.data) {
+      return (
+        <EmptyState
+          icon="CloudAlert"
+          title="Couldn't load your performance"
+          message="Check your connection and try again."
+          actionLabel="Retry"
+          onAction={refetchAll}
+        />
+      );
+    }
+
+    if (hasNoPractice && !isFiltered) {
+      return (
+        <EmptyState
+          icon="BookAudio"
+          title="Your progress starts here"
+          message="Solve your first practice set and we'll show your accuracy, strong chapters and where to focus next."
+          actionLabel="Start Practising"
+          onAction={startPractising}
+        />
+      );
+    }
+
+    if (hasNoPractice) {
+      return (
+        <EmptyState
+          icon="SearchX"
+          title="No practice in this view"
+          message="You haven't answered any questions for the selected period and class."
+          actionLabel="Show all time"
+          onAction={resetFilters}
+        />
+      );
+    }
+
+    return (
+      <View style={[styles.sections, isUpdating && styles.updating]}>
+        {overviewData ? (
+          <>
+            <PerformanceSummaryGrid overview={overviewData} />
+            <AnswerBreakdownCard answers={overviewData} />
+          </>
+        ) : (
+          <InlineError
+            message="Couldn't load your summary."
+            onRetry={() => overview.refetch()}
+          />
+        )}
+
+        {/* <TrendCard
+          points={trendData}
+          groupBy={groupBy}
+          groupByOptions={GROUP_BY_FOR_PERIOD[period]}
+          onGroupByChange={setPreferredGroupBy}
+          isLoading={trends.isLoading}
+          isError={trends.isError}
+          onRetry={() => trends.refetch()}
+        /> */}
+
+        <View style={styles.subjects}>
+          <SectionHeader
+            title="Subject-wise performance"
+            subtitle="Tap a subject for chapter-wise insights"
+          />
+          {subjects.isLoading && !subjects.data ? (
+            [0, 1, 2].map((i) => <SkeletonCard key={i} height={88} />)
+          ) : subjects.isError && !subjects.data ? (
+            <InlineError
+              message="Couldn't load subjects."
+              onRetry={() => subjects.refetch()}
+            />
+          ) : (
+            subjectList.map((item) => (
+              <SubjectPerformanceCard
+                key={item.subjectId}
+                item={item}
+                onPress={openSubject}
+              />
+            ))
+          )}
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl {...pullToRefresh} />}
+      >
+        <View style={styles.header}>
+          <AppText variant="title" style={styles.title}>
+            Your Performance
+          </AppText>
+          <AppText variant="small" style={styles.subtitle}>
+            Track your progress and improve every day.
+          </AppText>
+        </View>
+
+        <Pressable
+          onPress={() => router.push("/attempt-history")}
+          style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
+        >
+          <AppIcon
+            name="ClipboardClock"
+            size={20}
+            color={colors.textSecondary}
+          />
+          <AppText variant="bodyMedium" style={styles.linkText}>
+            Attempt history
+          </AppText>
+          <AppIcon name="ChevronRight" size={20} color={colors.textMuted} />
+        </Pressable>
+
+        <View style={styles.filters}>
+          <AppSegmentedControl
+            options={PERIOD_OPTIONS}
+            value={period}
+            onChange={setPeriod}
+          />
+          {classes.length > 0 && (
+            <FilterChips
+              options={classChips}
+              value={classFilter}
+              onChange={setClassFilter}
+            />
+          )}
+        </View>
+
+        {renderBody()}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    scroll: {
+      paddingHorizontal: Spacing.lg,
+      paddingBottom: Spacing.section * 2,
+    },
+    header: {
+      paddingVertical: Spacing.md,
+      gap: Spacing.xs,
+    },
+    title: { color: colors.text },
+    subtitle: { color: colors.textSecondary },
+    filters: {
+      gap: Spacing.lg,
+      marginVertical: Spacing.xl,
+    },
+    sections: { gap: Spacing.lg },
+    updating: { opacity: 0.6 },
+    subjects: { gap: Spacing.md, marginTop: Spacing.sm },
+    linkRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: Spacing.md,
+      padding: Spacing.lg,
+      borderRadius: Radius.lg,
+      borderWidth: 1,
+      borderBottomWidth: 4,
+      borderColor: colors.border,
+    },
+    linkText: { flex: 1, color: colors.text },
+    pressed: { opacity: 0.8 },
+  });
+
+export default PerformanceScreen;
