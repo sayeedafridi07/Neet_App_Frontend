@@ -2,7 +2,9 @@ import { logout as logoutApi } from "@/api/auth.api";
 import PremiumBanner from "@/components/core/premium/PremiumBanner";
 import { LogoutConfirmSheet } from "@/components/core/profile/LogoutConfirmSheet";
 import AppIcon from "@/components/ui/AppIcon";
+import AppSwitch from "@/components/ui/AppSwitch";
 import { AppText } from "@/components/ui/AppText";
+import { getAvatarUrl } from "@/components/ui/UserAvatar";
 import { APP_VERSION } from "@/constants";
 import { WIDE_LOGOS } from "@/constants/logos";
 import { useIsPremium } from "@/hooks/useCurrentUser";
@@ -16,9 +18,10 @@ import {
   shareApp,
 } from "@/utils/appLinks";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState, type ComponentProps } from "react";
-import { Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
@@ -160,12 +163,9 @@ const ProfileScreen = () => {
         </AppText>
       </View>
       {item.toggle ? (
-        <Switch
+        <AppSwitch
           value={item.toggle.value}
           onValueChange={item.toggle.onChange}
-          trackColor={{ false: colors.border, true: colors.primary }}
-          thumbColor="#FFFFFF"
-          ios_backgroundColor={colors.border}
         />
       ) : (
         !item.isDestructive && (
@@ -175,28 +175,33 @@ const ProfileScreen = () => {
     </Pressable>
   );
 
-  const initial = user?.name?.trim()?.[0]?.toUpperCase() ?? "?";
-
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.profileSection}>
-          <View style={styles.avatar}>
-            <AppText variant="title" style={styles.avatarText}>
-              {initial}
+        <View style={styles.profileCard}>
+          <Image
+            source={{ uri: getAvatarUrl(user), cacheKey: getAvatarUrl(user) }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={150}
+            accessibilityLabel={user?.name ?? undefined}
+          />
+          <LinearGradient
+            colors={["transparent", "rgba(0, 0, 0, 0.75)"]}
+            style={styles.profileGradient}
+          />
+          <View style={styles.profileInfo}>
+            <AppText variant="subtitle" style={styles.name} numberOfLines={1}>
+              {user?.name}
+            </AppText>
+            <AppText variant="small" style={styles.phone}>
+              {user?.phone}
             </AppText>
           </View>
-          <AppText variant="subtitle" style={styles.name}>
-            {user?.name ?? "Student"}
-          </AppText>
-          {user?.phone && (
-            <AppText variant="small" style={styles.phone}>
-              {user.phone}
-            </AppText>
-          )}
         </View>
 
         {!isPremiumUser && (
@@ -257,31 +262,34 @@ const createStyles = (colors: Colors) =>
       gap: Spacing.xxl,
     },
 
-    profileSection: {
-      alignItems: "center",
+    profileCard: {
+      width: "100%",
+      aspectRatio: 1,
+      borderRadius: Radius.lg,
+      overflow: "hidden",
+      backgroundColor: colors.surface,
+      justifyContent: "flex-end",
+    },
+
+    profileGradient: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      top: "50%",
+    },
+
+    profileInfo: {
+      padding: Spacing.lg,
       gap: Spacing.xs,
     },
 
-    avatar: {
-      width: 72,
-      height: 72,
-      borderRadius: Radius.full,
-      backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
-      marginBottom: Spacing.sm,
-    },
-
-    avatarText: {
-      color: colors.onPrimary,
-    },
-
     name: {
-      color: colors.text,
+      color: colors.onCard,
     },
 
     phone: {
-      color: colors.textSecondary,
+      color: colors.onCardMuted,
     },
 
     section: {

@@ -57,6 +57,10 @@ const McqPracticeScreen = () => {
   const refetch = () =>
     isClassesError || !classId ? refetchClasses() : refetchQuizzes();
 
+  console.log("====================================");
+  console.log(quizzes);
+  console.log("====================================");
+
   const pullToRefresh = usePullToRefresh(refetch);
 
   const totalQuestions = quizzes.reduce(
@@ -96,8 +100,11 @@ const McqPracticeScreen = () => {
               {item.chapter?.name ?? item.title}
             </AppText>
             <AppText variant="small" style={styles.subtitle}>
-              {totalQuestions} questions
+              {totalQuestions} ques
               {progress ? ` • ${progress.totalSets} sets` : ""}
+              {item.chapter?.subject?.questionsPerSet
+                ? ` • ${item.chapter.subject.questionsPerSet} per set`
+                : ""}
             </AppText>
           </View>
           {isLocked ? (

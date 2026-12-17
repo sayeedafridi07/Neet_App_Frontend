@@ -62,6 +62,13 @@
           "icon": "./src/assets/images/icon.png",
           "color": "#2383E2"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to set your profile picture.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use your camera to take a profile picture."
+        }
       ]
     ],
     "experiments": {

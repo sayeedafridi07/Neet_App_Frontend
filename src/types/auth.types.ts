@@ -15,6 +15,7 @@ export interface AuthUser {
   id: string;
   phone: string;
   name: string | null;
+  profileImageUrl?: string | null;
   city: string | null;
   schoolName: string | null;
   targetYear: number | null;

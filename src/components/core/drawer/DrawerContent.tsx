@@ -1,9 +1,12 @@
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
+import UserAvatar from "@/components/ui/UserAvatar";
+import { WIDE_LOGOS } from "@/constants/logos";
 import { useAuthStore } from "@/store/authStore";
-import { Radius, Spacing } from "@/theme";
+import { Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { rateApp, shareApp } from "@/utils/appLinks";
+import { Image } from "expo-image";
 import { Href, router } from "expo-router";
 import {
   DrawerContentComponentProps,
@@ -31,7 +34,7 @@ const ITEMS: {
 ];
 
 const DrawerContent = ({ navigation }: DrawerContentComponentProps) => {
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
   const styles = createStyles(colors);
   const user = useAuthStore((state) => state.user);
   const name = user?.name?.trim() || "Student";
@@ -48,11 +51,7 @@ const DrawerContent = ({ navigation }: DrawerContentComponentProps) => {
         onPress={() => go("/profile")}
         style={({ pressed }) => [styles.profile, pressed && styles.dim]}
       >
-        <View style={styles.avatar}>
-          <AppText variant="subtitle" style={styles.avatarText}>
-            {name[0].toUpperCase()}
-          </AppText>
-        </View>
+        <UserAvatar user={user} size={52} />
         <View style={styles.flex}>
           <AppText variant="cardTitle" style={styles.name} numberOfLines={1}>
             {name}
@@ -77,6 +76,16 @@ const DrawerContent = ({ navigation }: DrawerContentComponentProps) => {
           </AppText>
         </Pressable>
       ))}
+
+      <View style={styles.appInfo}>
+        <Image
+          source={WIDE_LOGOS[theme]}
+          style={styles.appLogo}
+          contentFit="contain"
+          tintColor={colors.textMuted}
+          accessibilityLabel="Gemi"
+        />
+      </View>
     </DrawerContentScrollView>
   );
 };
@@ -85,7 +94,7 @@ export default DrawerContent;
 
 const createStyles = (colors: Colors) =>
   StyleSheet.create({
-    container: { paddingHorizontal: Spacing.lg },
+    container: { flexGrow: 1, paddingHorizontal: Spacing.lg },
     flex: { flex: 1 },
     dim: { opacity: 0.6 },
     profile: {
@@ -93,17 +102,6 @@ const createStyles = (colors: Colors) =>
       alignItems: "center",
       gap: Spacing.md,
       paddingVertical: Spacing.lg,
-    },
-    avatar: {
-      width: 52,
-      height: 52,
-      borderRadius: Radius.full,
-      backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    avatarText: {
-      color: colors.onPrimary,
     },
     name: {
       color: colors.text,
@@ -122,5 +120,17 @@ const createStyles = (colors: Colors) =>
     },
     itemText: {
       color: colors.text,
+    },
+    // marginTop "auto" pins the footer to the bottom of the drawer
+    appInfo: {
+      marginTop: "auto",
+      alignItems: "center",
+      paddingTop: Spacing.xl,
+      paddingBottom: Spacing.lg,
+    },
+    appLogo: {
+      width: 120,
+      aspectRatio: 2172 / 724,
+      opacity: 0.7,
     },
   });
