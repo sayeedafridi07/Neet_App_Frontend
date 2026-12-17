@@ -6,6 +6,7 @@ import { useTheme } from "@/theme/use-theme";
 import type { AudioLecture } from "@/types";
 import { formatDuration } from "@/utils/duration";
 import { Image } from "expo-image";
+import { useMemo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 interface AudioLectureCardProps {
@@ -27,7 +28,7 @@ const AudioLectureCard = ({
   hideDuration = false,
 }: AudioLectureCardProps) => {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <Pressable
@@ -117,7 +118,7 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
 /** Placeholder matching AudioLectureCard's row layout. */
 export const AudioLectureCardSkeleton = () => {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={styles.row}>
       <Skeleton width={42} height={42} radius={Radius.xs} />

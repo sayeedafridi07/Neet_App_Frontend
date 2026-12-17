@@ -128,33 +128,41 @@ const SendOtpScreen = () => {
               contentFit="contain"
             />
             <View style={styles.taglineContainer}>
-              <AppText variant="heading" style={styles.title}>
-                Your NEET preparation
+              <AppText variant="title" style={styles.title}>
+                Your NEET and Board
               </AppText>
-              <View style={styles.partnerWrap}>
-                <AppText
-                  variant="heading"
-                  style={styles.title}
-                  onLayout={(e) => setPartnerWidth(e.nativeEvent.layout.width)}
-                >
-                  partner
+              {/* "partner" sits beside "preparation" with its underline below it */}
+              <View style={styles.partnerRow}>
+                <AppText variant="title" style={styles.title}>
+                  preparation{" "}
                 </AppText>
-                {partnerWidth > 0 && (
-                  <Svg
-                    width={partnerWidth}
-                    height={8}
-                    viewBox="0 0 100 8"
-                    preserveAspectRatio="none"
+                <View style={styles.partnerWrap}>
+                  <AppText
+                    variant="title"
+                    style={styles.title}
+                    onLayout={(e) =>
+                      setPartnerWidth(e.nativeEvent.layout.width)
+                    }
                   >
-                    <Path
-                      d="M3 6 C 30 2.5, 65 1.5, 97 3"
-                      stroke="#2383E2"
-                      strokeWidth={2.5}
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  </Svg>
-                )}
+                    partner
+                  </AppText>
+                  {partnerWidth > 0 && (
+                    <Svg
+                      width={partnerWidth}
+                      height={8}
+                      viewBox="0 0 100 8"
+                      preserveAspectRatio="none"
+                    >
+                      <Path
+                        d="M3 6 C 30 2.5, 65 1.5, 97 3"
+                        stroke="#2383E2"
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </Svg>
+                  )}
+                </View>
               </View>
             </View>
             <AppText style={styles.subtitle}>
@@ -276,11 +284,17 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
 
     taglineContainer: {
       alignItems: "center",
+      width: "80%",
     },
 
     title: {
       color: colors.text,
       textAlign: "center",
+    },
+
+    partnerRow: {
+      flexDirection: "row",
+      alignItems: "flex-start",
     },
 
     partnerWrap: {

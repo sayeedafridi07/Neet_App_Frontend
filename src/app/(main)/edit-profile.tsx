@@ -12,8 +12,8 @@ import { useTheme } from "@/theme/use-theme";
 import { showToast } from "@/utils/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useRef, useState } from "react";
-import { Keyboard, StyleSheet, TextInput, View } from "react-native";
+import { useState } from "react";
+import { Keyboard, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -35,7 +35,6 @@ const EditProfileScreen = () => {
     schoolName: user?.schoolName ?? "",
     targetYear: user?.targetYear ? String(user.targetYear) : "",
   });
-  const schoolRef = useRef<TextInput>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>(
     {},
   );
@@ -107,13 +106,10 @@ const EditProfileScreen = () => {
             value={formData.name}
             onChangeText={(text) => handleOnChange("name", text)}
             placeholder="Name"
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => schoolRef.current?.focus()}
+            returnKeyType="done"
             error={errors.name}
           />
           <AppInput
-            ref={schoolRef}
             label="School Name"
             value={formData.schoolName}
             onChangeText={(text) => handleOnChange("schoolName", text)}

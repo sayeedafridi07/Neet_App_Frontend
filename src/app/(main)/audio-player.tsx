@@ -7,6 +7,7 @@ import { Radius, ScreenHeight, ScreenWidth, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { AudioLecture } from "@/types";
 import { formatTotalDuration } from "@/utils/duration";
+import { getKeywordTitleSize } from "@/utils/keyword";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -20,14 +21,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
-
-// Shorter titles get bigger text; long ones shrink so more fits in the box
-const getKeywordTitleSize = (title: string) => {
-  const len = title.length;
-  const fontSize =
-    len <= 20 ? 34 : len <= 60 ? 28 : len <= 120 ? 24 : len <= 250 ? 20 : 17;
-  return { fontSize, lineHeight: Math.round(fontSize * 1.35) };
-};
 
 const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
 

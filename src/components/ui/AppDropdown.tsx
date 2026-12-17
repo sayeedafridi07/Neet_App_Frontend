@@ -1,4 +1,5 @@
 import AppIcon from "@/components/ui/AppIcon";
+import { AppInput } from "@/components/ui/AppInput";
 import { AppText } from "@/components/ui/AppText";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
@@ -9,7 +10,6 @@ import {
   Modal,
   Pressable,
   StyleSheet,
-  TextInput,
   View,
   type StyleProp,
   type ViewStyle,
@@ -89,7 +89,7 @@ export function AppDropdown({
         ]}
       >
         <AppText
-          variant="default"
+          variant="caption"
           numberOfLines={1}
           style={[styles.fieldText, !value && styles.placeholder]}
         >
@@ -130,19 +130,19 @@ export function AppDropdown({
             )}
 
             {searchable && (
-              <View style={styles.search}>
-                <AppIcon name="Search" size={18} color={colors.textMuted} />
-                <TextInput
-                  value={query}
-                  onChangeText={setQuery}
-                  placeholder="Search"
-                  placeholderTextColor={colors.textMuted}
-                  style={styles.searchInput}
-                  autoCorrect={false}
-                  returnKeyType="done"
-                  onSubmitEditing={() => showCustom && select(search)}
-                />
-              </View>
+              <AppInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Search"
+                autoCorrect={false}
+                returnKeyType="done"
+                onSubmitEditing={() => showCustom && select(search)}
+                leftIcon={
+                  <AppIcon name="Search" size={18} color={colors.textMuted} />
+                }
+                style={styles.searchInput}
+                containerStyle={styles.search}
+              />
             )}
 
             <FlatList
@@ -247,25 +247,15 @@ const createStyles = (colors: Colors) =>
       marginBottom: Spacing.lg,
     },
     title: { color: colors.text, marginBottom: Spacing.md },
-    search: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: Spacing.sm,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: Radius.md,
-      paddingHorizontal: Spacing.md,
-      minHeight: Spacing.input,
-      marginBottom: Spacing.sm,
-    },
-    searchInput: { flex: 1, color: colors.text, fontSize: 16 },
+    search: { marginBottom: Spacing.sm },
+    searchInput: { marginLeft: Spacing.sm },
     list: { flexGrow: 0, flexShrink: 1 },
     option: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       paddingVertical: Spacing.md,
-      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
     optionText: { color: colors.text, flex: 1 },

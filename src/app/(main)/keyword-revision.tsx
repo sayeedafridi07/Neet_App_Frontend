@@ -1,29 +1,43 @@
-import { getKeywordRevisions } from "@/api/keywords.api";
-import AudioLectureCard, {
-  AudioLectureCardSkeleton,
-} from "@/components/core/audio/AudioLectureCard";
 import { Skeleton } from "@/components/core/performance/Skeleton";
 import PremiumBanner from "@/components/core/premium/PremiumBanner";
+import AppIcon from "@/components/ui/AppIcon";
 import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
 import { AppText } from "@/components/ui/AppText";
 import AppTopBar from "@/components/ui/AppTopBar";
 import { useClasses } from "@/hooks/useClasses";
 import { useIsPremium } from "@/hooks/useCurrentUser";
+import { useKeywordRevisions } from "@/hooks/useKeywordRevisions";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { AudioLecture } from "@/types";
-import { useQuery } from "@tanstack/react-query";
+import type { FlashcardMode } from "./keyword-flashcards";
 import { router, useLocalSearchParams } from "expo-router";
-import { Fragment, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
+type Styles = ReturnType<typeof createStyles>;
+type IconName = Parameters<typeof AppIcon>[0]["name"];
+
+type Chapter = {
+  key: string;
+  number: number;
+  title: string;
+  keywords: AudioLecture[];
+};
+
+type Mode = FlashcardMode;
+
+const MODES: { mode: Mode; label: string; icon: IconName }[] = [
+  { mode: "line", label: "Line by Line", icon: "List" },
+  { mode: "random", label: "Random Keywords", icon: "Shuffle" },
+];
 
 const KeywordRevisionScreen = () => {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { subjectId } = useLocalSearchParams<{ subjectId: string }>();
 
   const {
@@ -40,17 +54,12 @@ const KeywordRevisionScreen = () => {
   const isPremiumUser = useIsPremium();
   const isLocked = !!selectedClass?.isPremium && !isPremiumUser;
 
-  const query = { page: 1, limit: 100, subjectId, classId };
   const {
     data: response,
     isLoading: isRevisionsLoading,
     isError: isRevisionsError,
     refetch: refetchRevisions,
-  } = useQuery({
-    queryKey: ["keyword-revisions", query],
-    queryFn: () => getKeywordRevisions(query),
-    enabled: !!subjectId && !!classId,
-  });
+  } = useKeywordRevisions(subjectId, classId);
   // isLoading is only true while a request is in flight, so a disabled
   // revisions query (no class yet) doesn't spin forever
   const isLoading = isClassesLoading || isRevisionsLoading;
@@ -59,60 +68,56 @@ const KeywordRevisionScreen = () => {
     isClassesError || !classId ? refetchClasses() : refetchRevisions();
   const pullToRefresh = usePullToRefresh(refetch);
 
-  // The API already groups revisions by chapter
-  const sections = useMemo(
+  const chapters = useMemo<Chapter[]>(
     () =>
-      (response?.data ?? []).map((chapter) => ({
+      (response?.data ?? []).map((chapter, index) => ({
         key: chapter.id,
+        number: index + 1,
         title: chapter.name,
-        data: chapter.keywordRevisions,
+        keywords: chapter.keywordRevisions,
       })),
     [response],
   );
 
-  // The playlist is the tapped keyword's chapter, so previous / next stay in it
-  const openPlayer = (lecture: AudioLecture, playlist: AudioLecture[]) =>
-    router.push({
-      pathname: "/audio-player",
-      params: {
-        lecture: JSON.stringify(lecture),
-        playlist: JSON.stringify(playlist),
-        source: "keyword",
-      },
-    });
+  // Chapters start expanded; the chevron collapses one
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const toggle = useCallback(
+    (key: string) =>
+      setCollapsed((prev) => {
+        const next = new Set(prev);
+        if (next.has(key)) next.delete(key);
+        else next.add(key);
+        return next;
+      }),
+    [],
+  );
 
-  type Chapter = (typeof sections)[number];
+  // Flashcards read the keywords from the shared query cache, so only ids travel
+  const start = useCallback(
+    (chapter: Chapter, mode: Mode) => {
+      if (isLocked) return router.push("/subscription");
+      if (chapter.keywords.length === 0 || !classId) return;
+      router.push({
+        pathname: "/keyword-flashcards",
+        params: { subjectId, classId, chapterId: chapter.key, mode },
+      });
+    },
+    [isLocked, subjectId, classId],
+  );
 
-  const renderChapter = ({ item: chapter }: { item: Chapter }) => (
-    <View style={styles.card}>
-      <View style={styles.chapterHeader}>
-        <AppText variant="cardTitle" style={styles.chapterTitle}>
-          {chapter.title}
-        </AppText>
-        <AppText variant="caption" style={styles.headerMeta}>
-          {chapter.data.length}{" "}
-          {chapter.data.length === 1 ? "keyword" : "keywords"}
-        </AppText>
-      </View>
-      <View style={styles.headerDivider} />
-      {chapter.data.map((lecture, index) => (
-        <Fragment key={lecture.id}>
-          {index > 0 && <View style={styles.rowDivider} />}
-          <View style={styles.row}>
-            <AudioLectureCard
-              lecture={lecture}
-              locked={isLocked}
-              hideDuration
-              onPress={(l) =>
-                isLocked
-                  ? router.push("/subscription")
-                  : openPlayer(l, chapter.data)
-              }
-            />
-          </View>
-        </Fragment>
-      ))}
-    </View>
+  const renderChapter = useCallback(
+    ({ item }: { item: Chapter }) => (
+      <ChapterCard
+        chapter={item}
+        expanded={!collapsed.has(item.key)}
+        locked={isLocked}
+        onToggle={toggle}
+        onStart={start}
+        styles={styles}
+        colors={colors}
+      />
+    ),
+    [collapsed, isLocked, toggle, start, styles, colors],
   );
 
   return (
@@ -129,17 +134,17 @@ const KeywordRevisionScreen = () => {
       )}
 
       <FlatList
-        data={sections}
+        data={chapters}
         keyExtractor={(chapter) => chapter.key}
         renderItem={renderChapter}
+        extraData={collapsed}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
-          isLocked && sections.length > 0 ? (
+          isLocked && chapters.length > 0 ? (
             <PremiumBanner
               title={`Unlock ${className}`}
               description="Revise every keyword for your exam with quick audio clips."
-              style={styles.banner}
             />
           ) : null
         }
@@ -148,21 +153,15 @@ const KeywordRevisionScreen = () => {
         ListEmptyComponent={
           isLoading ? (
             <View style={styles.skeletons}>
-              {[0, 1].map((c) => (
+              {[0, 1, 2].map((c) => (
                 <View key={c} style={styles.card}>
-                  <View style={styles.chapterHeader}>
-                    <Skeleton width="55%" height={18} />
-                    <Skeleton width="35%" height={12} />
+                  <Skeleton width="25%" height={12} />
+                  <Skeleton width="60%" height={18} />
+                  <View style={styles.divider} />
+                  <View style={styles.modes}>
+                    <Skeleton width="48%" height={100} radius={Radius.md} />
+                    <Skeleton width="48%" height={100} radius={Radius.md} />
                   </View>
-                  <View style={styles.headerDivider} />
-                  {[0, 1, 2].map((r) => (
-                    <Fragment key={r}>
-                      {r > 0 && <View style={styles.rowDivider} />}
-                      <View style={styles.row}>
-                        <AudioLectureCardSkeleton />
-                      </View>
-                    </Fragment>
-                  ))}
                 </View>
               ))}
             </View>
@@ -181,6 +180,92 @@ const KeywordRevisionScreen = () => {
   );
 };
 
+type ChapterCardProps = {
+  chapter: Chapter;
+  expanded: boolean;
+  locked: boolean;
+  onToggle: (key: string) => void;
+  onStart: (chapter: Chapter, mode: Mode) => void;
+  styles: Styles;
+  colors: Colors;
+};
+
+const ChapterCard = ({
+  chapter,
+  expanded,
+  locked,
+  onToggle,
+  onStart,
+  styles,
+  colors,
+}: ChapterCardProps) => {
+  const empty = chapter.keywords.length === 0;
+
+  return (
+    <View style={styles.card}>
+      <Pressable
+        onPress={() => onToggle(chapter.key)}
+        style={styles.header}
+        hitSlop={Spacing.xs}
+      >
+        <View style={styles.headerText}>
+          <AppText variant="overline" style={styles.chapterNumber}>
+            CHAPTER {chapter.number}
+          </AppText>
+          <AppText variant="cardTitle" style={styles.chapterTitle}>
+            {chapter.title}
+          </AppText>
+        </View>
+        <AppIcon
+          name={expanded ? "ChevronUp" : "ChevronDown"}
+          size={20}
+          color={colors.text}
+        />
+      </Pressable>
+
+      {expanded && (
+        <>
+          <View style={styles.divider} />
+          {empty ? (
+            <AppText variant="small" style={styles.emptyText}>
+              No keywords in this chapter yet.
+            </AppText>
+          ) : (
+            <View style={styles.modes}>
+              {MODES.map(({ mode, label, icon }) => (
+                <Pressable
+                  key={mode}
+                  onPress={() => onStart(chapter, mode)}
+                  style={({ pressed }) => [
+                    styles.mode,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <View style={styles.modeIcon}>
+                    <AppIcon name={icon} size={20} color={colors.onPrimary} />
+                  </View>
+                  <AppText variant="smallBold" style={styles.modeLabel}>
+                    {label}
+                  </AppText>
+                  {locked && (
+                    <View style={styles.lock}>
+                      <AppIcon
+                        name="Lock"
+                        size={14}
+                        color={colors.textSecondary}
+                      />
+                    </View>
+                  )}
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </>
+      )}
+    </View>
+  );
+};
+
 const createStyles = (colors: Colors) =>
   StyleSheet.create({
     container: { flex: 1 },
@@ -189,8 +274,15 @@ const createStyles = (colors: Colors) =>
       marginTop: Spacing.sm,
       marginBottom: Spacing.md,
     },
-    headerMeta: { color: colors.textSecondary },
+    list: {
+      paddingHorizontal: Spacing.lg,
+      paddingTop: Spacing.xs,
+      paddingBottom: Spacing.xxl,
+      gap: Spacing.lg,
+    },
     card: {
+      gap: Spacing.xs,
+      padding: Spacing.lg,
       borderRadius: Radius.lg,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border,
@@ -202,36 +294,41 @@ const createStyles = (colors: Colors) =>
       shadowOffset: { width: 0, height: 2 },
       elevation: 2,
     },
-    chapterHeader: {
-      gap: Spacing.xxs,
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      backgroundColor: colors.surface,
-      // Card can't clip (it would hide the iOS shadow), so round the header itself
-      borderTopLeftRadius: Radius.lg,
-      borderTopRightRadius: Radius.lg,
-    },
+    header: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
+    headerText: { flex: 1, gap: Spacing.xxs },
+    chapterNumber: { color: colors.primary },
     chapterTitle: { color: colors.text },
-    headerDivider: {
+    divider: {
       height: StyleSheet.hairlineWidth,
       backgroundColor: colors.border,
+      marginVertical: Spacing.md,
     },
-    row: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md },
-    // Inset past the 42px thumbnail so the line starts under the titles
-    rowDivider: {
-      height: StyleSheet.hairlineWidth,
-      backgroundColor: colors.border,
-      marginLeft: Spacing.lg + 42 + Spacing.md,
+    modes: { flexDirection: "row", gap: Spacing.md },
+    mode: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: Spacing.sm,
+      paddingVertical: Spacing.lg,
+      paddingHorizontal: Spacing.sm,
+      borderRadius: Radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
     },
-    banner: { marginBottom: Spacing.md },
+    pressed: { opacity: 0.7 },
+    modeIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.primary,
+    },
+    modeLabel: { color: colors.text, textAlign: "center" },
+    lock: { position: "absolute", top: Spacing.sm, right: Spacing.sm },
     skeletons: { gap: Spacing.lg },
     empty: { alignItems: "center", marginTop: Spacing.xl },
-    list: {
-      paddingHorizontal: Spacing.lg,
-      paddingTop: Spacing.xs,
-      paddingBottom: Spacing.xxl,
-      gap: Spacing.lg,
-    },
     emptyText: { color: colors.textSecondary },
   });
 
