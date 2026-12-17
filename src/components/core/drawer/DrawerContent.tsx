@@ -26,7 +26,6 @@ const ITEMS: {
 }[] = [
   { icon: "ChartSpline", title: "Performance", href: "/analysis" },
   { icon: "ClipboardCheck", title: "Test Series", href: "/test-series" },
-  { icon: "Bell", title: "Notifications", href: "/notifications" },
   { icon: "Crown", title: "My Subscription", href: "/my-subscription" },
   { icon: "MessageCircleMore", title: "Help & Support", href: "/help-support" },
   { icon: "Star", title: "Rate Our App", action: rateApp },
