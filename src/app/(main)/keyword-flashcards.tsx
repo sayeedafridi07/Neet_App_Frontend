@@ -7,6 +7,7 @@ import { Radius, ScreenWidth, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { AudioLecture } from "@/types";
 import { getKeywordTitleSize, shuffle } from "@/utils/keyword";
+import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
@@ -199,6 +200,17 @@ type FlashcardProps = {
 // Front shows the keyword; tapping flips to its description when there is one
 const Flashcard = ({ keyword, styles, colors }: FlashcardProps) => {
   const hasBack = !!keyword.description?.trim();
+  // Some keywords come without a title and carry an image instead
+  const title = keyword.title?.trim();
+  const imageUrl = keyword.imageUrl?.trim();
+  const pageRef = String(keyword.pageReference ?? "").trim();
+  const pageBadge = pageRef ? (
+    <View style={styles.pageRef}>
+      <AppText variant="caption" style={styles.pageRefText}>
+        {pageRef}
+      </AppText>
+    </View>
+  ) : null;
   const flip = useSharedValue(0);
 
   const toggle = () => {
@@ -222,17 +234,28 @@ const Flashcard = ({ keyword, styles, colors }: FlashcardProps) => {
   return (
     <Pressable style={styles.cardWrap} onPress={toggle}>
       <Animated.View style={[styles.card, frontStyle]}>
-        <AppText variant="overline" style={styles.cardLabel}>
-          KEYWORD
-        </AppText>
-        <AppText style={[styles.keyword, getKeywordTitleSize(keyword.title)]}>
-          {keyword.title}
-        </AppText>
+        {pageBadge}
+        {imageUrl && (
+          <Image
+            source={{ uri: imageUrl }}
+            style={[
+              styles.keywordImage,
+              title ? styles.keywordImageSmall : null,
+            ]}
+            contentFit="contain"
+            transition={200}
+          />
+        )}
+        {title ? (
+          <AppText style={[styles.keyword, getKeywordTitleSize(title)]}>
+            {title}
+          </AppText>
+        ) : null}
         {hasBack && (
           <View style={styles.hint}>
-            <AppIcon name="RotateCw" size={14} color={colors.textMuted} />
+            <AppIcon name="RotateCw" size={14} color={colors.onPrimary} />
             <AppText variant="caption" style={styles.hintText}>
-              Tap to see the meaning
+              Tap to see the explanation
             </AppText>
           </View>
         )}
@@ -240,8 +263,9 @@ const Flashcard = ({ keyword, styles, colors }: FlashcardProps) => {
 
       {hasBack && (
         <Animated.View style={[styles.card, styles.back, backStyle]}>
+          {pageBadge}
           <AppText variant="overline" style={styles.cardLabel}>
-            MEANING
+            EXPLANATION
           </AppText>
           <AppText variant="default" style={styles.description}>
             {keyword.description}
@@ -295,16 +319,18 @@ const createStyles = (colors: Colors) =>
       borderRadius: Radius.lg,
       borderWidth: 1,
       borderColor: colors.primary,
-      backgroundColor: colors.background,
+      backgroundColor: colors.primary,
       backfaceVisibility: "hidden",
     },
     back: { backgroundColor: colors.surface },
     cardLabel: { color: colors.primary },
     keyword: {
-      color: colors.text,
+      color: colors.onPrimary,
       fontWeight: "600",
       textAlign: "center",
     },
+    keywordImage: { width: "100%", flex: 1, maxHeight: "70%" },
+    keywordImageSmall: { maxHeight: "45%" },
     description: { color: colors.text, textAlign: "center" },
     hint: {
       position: "absolute",
@@ -313,7 +339,19 @@ const createStyles = (colors: Colors) =>
       alignItems: "center",
       gap: Spacing.xs,
     },
-    hintText: { color: colors.textMuted },
+    hintText: { color: colors.onPrimary, opacity: 0.8 },
+    pageRef: {
+      position: "absolute",
+      top: Spacing.lg,
+      alignSelf: "center",
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.xs,
+      borderRadius: Radius.lg,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    pageRefText: { color: colors.textSecondary, fontWeight: "600" },
     actions: {
       flexDirection: "row",
       gap: Spacing.md,

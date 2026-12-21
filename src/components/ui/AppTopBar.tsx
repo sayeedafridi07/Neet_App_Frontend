@@ -57,14 +57,18 @@ const AppTopBar = ({
       titleContainer: {
         flex: 1,
         alignItems: "center",
+        justifyContent: "center",
+        paddingHorizontal: Spacing.sm,
       },
 
       title: {
         color: colors.text,
+        textAlign: "center",
       },
 
       actionContainer: {
-        minWidth: 40,
+        // Same width as the left side so the title stays truly centered
+        width: 40,
         alignItems: "flex-end",
         justifyContent: "center",
       },
@@ -92,7 +96,7 @@ const AppTopBar = ({
 
       {/* Title */}
       <View style={styles.titleContainer}>
-        <AppText variant="subtitle" style={styles.title}>
+        <AppText variant="subtitle" style={styles.title} numberOfLines={2}>
           {title}
         </AppText>
       </View>

@@ -16,6 +16,8 @@ export type AudioLecture = {
   isActive: boolean;
   audioUrl: string;
   imageUrl: string | null;
+  // Keyword revisions: where the keyword appears in the textbook
+  pageReference?: string | number | null;
   createdAt: string;
   updatedAt: string;
 };
