@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/core/performance/Skeleton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
+import { useIsPremium } from "@/hooks/useCurrentUser";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { Subject } from "@/types";
@@ -84,6 +85,7 @@ export default SubjectCard;
 export const FullNeetCard = () => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
+  const isPremiumUser = useIsPremium();
 
   return (
     <Pressable
@@ -122,16 +124,18 @@ export const FullNeetCard = () => {
               Test Series
             </AppText>
           </View>
-          <View style={styles.chip}>
-            <Image
-              source={CROWN_IMAGE}
-              style={styles.crown}
-              contentFit="contain"
-            />
-            <AppText variant="caption" style={styles.chipText}>
-              Premium
-            </AppText>
-          </View>
+          {!isPremiumUser && (
+            <View style={styles.chip}>
+              <Image
+                source={CROWN_IMAGE}
+                style={styles.crown}
+                contentFit="contain"
+              />
+              <AppText variant="caption" style={styles.chipText}>
+                Premium
+              </AppText>
+            </View>
+          )}
         </View>
         <View style={styles.playButton}>
           <AppIcon
