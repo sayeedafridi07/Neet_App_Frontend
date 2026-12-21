@@ -155,9 +155,7 @@ const QuizAttemptScreen = () => {
     const prevAnswer = answersRef.current[index];
     const nextAnswer: QuizAttemptAnswer = {
       ...prevAnswer,
-      ...(numerical
-        ? { numericalAnswer: value }
-        : { selectedOptionId: value }),
+      ...(numerical ? { numericalAnswer: value } : { selectedOptionId: value }),
       status: statusFor(!!value, marked),
     };
     // Nothing changed — skip the request.
@@ -240,7 +238,8 @@ const QuizAttemptScreen = () => {
   // Don't fire a save after leaving the screen.
   useEffect(
     () => () => {
-      if (pendingNumerical.current) clearTimeout(pendingNumerical.current.timer);
+      if (pendingNumerical.current)
+        clearTimeout(pendingNumerical.current.timer);
     },
     [],
   );
@@ -518,7 +517,7 @@ const QuizAttemptScreen = () => {
       <ConfirmSheet
         visible={sheet === "submit"}
         icon="Send"
-        title="Submit quiz?"
+        title="Submit Test?"
         message="You can't change your answers after submitting."
         confirmLabel="Submit"
         cancelLabel="Keep answering"

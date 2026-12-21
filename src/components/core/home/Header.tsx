@@ -1,34 +1,23 @@
 import { getUnreadCount, unreadCountQueryKey } from "@/api/notifications.api";
-import { WIDE_LOGOS } from "@/constants/logos";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
-import { useAuthStore } from "@/store/authStore";
+import { WIDE_LOGOS } from "@/constants/logos";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { DrawerActions } from "expo-router/react-navigation";
 import { router, useNavigation } from "expo-router";
+import { DrawerActions } from "expo-router/react-navigation";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
-
-const greeting = () => {
-  const hour = new Date().getHours();
-
-  if (hour < 5) return "Hello";
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  if (hour < 21) return "Good evening";
-
-  return "Hello";
-};
 
 const Header = () => {
   const { colors, theme } = useTheme();
   const styles = createStyles(colors);
-  const user = useAuthStore((state) => state.user);
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
 
   const { data: unread } = useQuery({
     queryKey: unreadCountQueryKey,
@@ -36,10 +25,8 @@ const Header = () => {
     select: (res) => res?.data?.count ?? 0,
   });
 
-  const name = user?.name?.trim() || "Student";
-
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.bell}
@@ -83,15 +70,6 @@ const Header = () => {
           </TouchableOpacity>
         </View>
       </View>
-
-      <View style={styles.userText}>
-        <AppText variant="subtitle" style={styles.name} numberOfLines={1}>
-          {greeting()}, {name.split(" ")[0]}!
-        </AppText>
-        <AppText style={styles.greeting}>
-          What would you like to study today?
-        </AppText>
-      </View>
     </View>
   );
 };
@@ -101,27 +79,24 @@ export default Header;
 const createStyles = (colors: Colors) =>
   StyleSheet.create({
     wrapper: {
-      gap: Spacing.md,
-      marginTop: Spacing.sm,
-      marginBottom: Spacing.lg,
-    },
-    logo: {
-      height: 52,
-      aspectRatio: 2172 / 724,
+      backgroundColor: colors.primary + "14",
     },
     header: {
+      paddingHorizontal: Spacing.lg,
+      paddingBottom: Spacing.md,
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
     },
-    userText: { gap: Spacing.xs },
-    greeting: { color: colors.textSecondary },
-    name: { color: colors.text },
+    logo: {
+      height: 56,
+      aspectRatio: 2172 / 724,
+    },
     bell: {
       width: 44,
       height: 44,
       borderRadius: Radius.full,
-      backgroundColor: colors.primary + "20",
+      backgroundColor: colors.background,
       alignItems: "center",
       justifyContent: "center",
     },

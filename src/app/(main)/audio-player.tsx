@@ -3,11 +3,10 @@ import SeekBar from "@/components/core/audio/SeekBar";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { SKIP_SECONDS, useAudioPlayer } from "@/hooks/useAudioPlayer";
-import { Radius, ScreenHeight, ScreenWidth, Spacing } from "@/theme";
+import { Radius, ScreenWidth, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { AudioLecture } from "@/types";
 import { formatTotalDuration } from "@/utils/duration";
-import { getKeywordTitleSize } from "@/utils/keyword";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -32,7 +31,6 @@ const AudioPlayerScreen = () => {
   const params = useLocalSearchParams<{
     lecture?: string;
     playlist?: string;
-    source?: string;
   }>();
 
   const initialLecture = useMemo<AudioLecture | null>(() => {
@@ -51,16 +49,11 @@ const AudioPlayerScreen = () => {
     }
   }, [params.playlist]);
 
-  const source = params.source === "keyword" ? "keyword" : "lecture";
-  const isKeyword = source === "keyword";
-
   // Position in the playlist; -1 when the lecture isn't part of one
   const [index, setIndex] = useState(() =>
     playlist.findIndex((l) => l.id === initialLecture?.id),
   );
   const lecture = index >= 0 ? playlist[index] : initialLecture;
-  const hasPrev = index > 0;
-  const hasNext = index >= 0 && index < playlist.length - 1;
 
   const {
     isPlaying,
@@ -74,8 +67,7 @@ const AudioPlayerScreen = () => {
     seekTo,
     cycleRate,
     toggleMute,
-    // Keywords behave like flash cards: no audio playback
-  } = useAudioPlayer(isKeyword ? null : lecture);
+  } = useAudioPlayer(lecture);
 
   // No lecture passed (e.g. deep link) → go back
   useEffect(() => {
@@ -95,7 +87,7 @@ const AudioPlayerScreen = () => {
             PLAYING FROM
           </AppText>
           <AppText variant="smallBold" style={styles.text}>
-            {isKeyword ? "Keywords Revision" : "Audio Lecture"}
+            Audio Lecture
           </AppText>
         </View>
         <View style={styles.iconBtn} />
@@ -105,177 +97,103 @@ const AudioPlayerScreen = () => {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Cover art (hidden for keywords) */}
-        {!isKeyword && (
-          <View style={[styles.cover, { width: coverSize, height: coverSize }]}>
-            {lecture.imageUrl?.trim() ? (
-              <Image
-                source={lecture.imageUrl}
-                style={[StyleSheet.absoluteFill, { borderRadius: Radius.lg }]}
-                contentFit="cover"
-                transition={200}
-              />
-            ) : (
-              <AppIcon name="Music" size={coverSize * 0.4} color={colors.onPrimary} />
-            )}
-          </View>
-        )}
+        {/* Cover art */}
+        <View style={[styles.cover, { width: coverSize, height: coverSize }]}>
+          {lecture.imageUrl?.trim() ? (
+            <Image
+              source={lecture.imageUrl}
+              style={[StyleSheet.absoluteFill, { borderRadius: Radius.lg }]}
+              contentFit="cover"
+              transition={200}
+            />
+          ) : (
+            <AppIcon
+              name="Music"
+              size={coverSize * 0.4}
+              color={colors.onPrimary}
+            />
+          )}
+        </View>
 
         {/* Title */}
-        <View style={isKeyword ? styles.keywordBlock : styles.titleBlock}>
-          {isKeyword ? (
-            <ScrollView
-              style={styles.keywordTitleBox}
-              contentContainerStyle={styles.keywordTitleContent}
-              nestedScrollEnabled
-              showsVerticalScrollIndicator={false}
-            >
-              <AppText
-                variant="heading"
-                style={[
-                  styles.keywordTitle,
-                  getKeywordTitleSize(lecture.title),
-                ]}
-              >
-                {lecture.title}
-              </AppText>
-            </ScrollView>
-          ) : (
-            <AppText variant="title" style={styles.title}>
-              {lecture.title}
-            </AppText>
-          )}
+        <View style={styles.titleBlock}>
+          <AppText variant="title" style={styles.title}>
+            {lecture.title}
+          </AppText>
           {!!lecture.description && (
             <AppText
               variant="cardTitle"
               numberOfLines={2}
-              style={[styles.description, isKeyword && { textAlign: "center" }]}
+              style={styles.description}
             >
               {lecture.description}
             </AppText>
           )}
         </View>
 
-        {/* Seek + controls (hidden for keywords, which are flash cards) */}
-        {!isKeyword && (
-          <>
-            <SeekBar position={position} duration={duration} onSeek={seekTo} />
+        <SeekBar position={position} duration={duration} onSeek={seekTo} />
 
-            {/* Controls */}
-            <View style={styles.controls}>
-              <Pressable onPress={cycleRate} hitSlop={8} style={styles.iconBtn}>
-                <AppText variant="smallBold" style={styles.secondaryText}>
-                  {rate}x
-                </AppText>
-              </Pressable>
+        {/* Controls */}
+        <View style={styles.controls}>
+          <Pressable onPress={cycleRate} hitSlop={8} style={styles.iconBtn}>
+            <AppText variant="smallBold" style={styles.secondaryText}>
+              {rate}x
+            </AppText>
+          </Pressable>
 
-              {isKeyword ? (
-                <Pressable
-                  onPress={() => setIndex((i) => i - 1)}
-                  disabled={!hasPrev}
-                  hitSlop={8}
-                  style={[styles.iconBtn, !hasPrev && styles.disabled]}
-                >
-                  <AppIcon
-                    name="SkipBack"
-                    size={26}
-                    color={colors.textSecondary}
-                    fill={colors.textSecondary}
-                  />
-                </Pressable>
-              ) : (
-                <Pressable
-                  onPress={() => skip(-SKIP_SECONDS)}
-                  hitSlop={8}
-                  style={styles.iconBtn}
-                >
-                  <AppIcon
-                    name="RotateCcw"
-                    size={26}
-                    color={colors.textSecondary}
-                  />
-                </Pressable>
-              )}
+          <Pressable
+            onPress={() => skip(-SKIP_SECONDS)}
+            hitSlop={8}
+            style={styles.iconBtn}
+          >
+            <AppIcon name="RotateCcw" size={26} color={colors.textSecondary} />
+          </Pressable>
 
-              <Pressable
-                onPress={togglePlay}
-                style={({ pressed }) => [
-                  styles.playBtn,
-                  pressed && { transform: [{ scale: 0.95 }] },
-                ]}
-              >
-                {isBuffering ? (
-                  <ActivityIndicator color={colors.onPrimary} />
-                ) : isPlaying ? (
-                  <AppIcon
-                    name="Pause"
-                    size={26}
-                    color={colors.onPrimary}
-                    fill={colors.onPrimary}
-                  />
-                ) : (
-                  <AppIcon
-                    name="Play"
-                    size={26}
-                    color={colors.onPrimary}
-                    fill={colors.onPrimary}
-                    style={{ marginLeft: 3 }}
-                  />
-                )}
-              </Pressable>
+          <Pressable
+            onPress={togglePlay}
+            style={({ pressed }) => [
+              styles.playBtn,
+              pressed && { transform: [{ scale: 0.95 }] },
+            ]}
+          >
+            {isBuffering ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : isPlaying ? (
+              <AppIcon
+                name="Pause"
+                size={26}
+                color={colors.onPrimary}
+                fill={colors.onPrimary}
+              />
+            ) : (
+              <AppIcon
+                name="Play"
+                size={26}
+                color={colors.onPrimary}
+                fill={colors.onPrimary}
+                style={{ marginLeft: 3 }}
+              />
+            )}
+          </Pressable>
 
-              {isKeyword ? (
-                <Pressable
-                  onPress={() => setIndex((i) => i + 1)}
-                  disabled={!hasNext}
-                  hitSlop={8}
-                  style={[styles.iconBtn, !hasNext && styles.disabled]}
-                >
-                  <AppIcon
-                    name="SkipForward"
-                    size={26}
-                    color={colors.textSecondary}
-                    fill={colors.textSecondary}
-                  />
-                </Pressable>
-              ) : (
-                <Pressable
-                  onPress={() => skip(SKIP_SECONDS)}
-                  hitSlop={8}
-                  style={styles.iconBtn}
-                >
-                  <AppIcon
-                    name="RotateCw"
-                    size={26}
-                    color={colors.textSecondary}
-                  />
-                </Pressable>
-              )}
+          <Pressable
+            onPress={() => skip(SKIP_SECONDS)}
+            hitSlop={8}
+            style={styles.iconBtn}
+          >
+            <AppIcon name="RotateCw" size={26} color={colors.textSecondary} />
+          </Pressable>
 
-              <Pressable
-                onPress={toggleMute}
-                hitSlop={8}
-                style={styles.iconBtn}
-              >
-                {muted ? (
-                  <AppIcon
-                    name="VolumeX"
-                    size={24}
-                    color={colors.textSecondary}
-                  />
-                ) : (
-                  <AppIcon
-                    name="Volume2"
-                    size={24}
-                    color={colors.textSecondary}
-                  />
-                )}
-              </Pressable>
-            </View>
-          </>
-        )}
+          <Pressable onPress={toggleMute} hitSlop={8} style={styles.iconBtn}>
+            {muted ? (
+              <AppIcon name="VolumeX" size={24} color={colors.textSecondary} />
+            ) : (
+              <AppIcon name="Volume2" size={24} color={colors.textSecondary} />
+            )}
+          </Pressable>
+        </View>
 
-        {/* Queue: same card look as the keyword list, playing item in green */}
+        {/* Queue: playing item in green */}
         {playlist.length > 1 && (
           <View style={styles.queueCard}>
             <View style={styles.queueHeader}>
@@ -284,10 +202,9 @@ const AudioPlayerScreen = () => {
               </AppText>
               <AppText variant="caption" style={styles.queueMeta}>
                 {index + 1} of {playlist.length}
-                {!isKeyword &&
-                  ` • ${formatTotalDuration(
-                    playlist.reduce((sum, l) => sum + l.duration, 0),
-                  )}`}
+                {` • ${formatTotalDuration(
+                  playlist.reduce((sum, l) => sum + l.duration, 0),
+                )}`}
               </AppText>
             </View>
             <View style={styles.queueDivider} />
@@ -298,7 +215,6 @@ const AudioPlayerScreen = () => {
                   <AudioLectureCard
                     lecture={item}
                     active={i === index}
-                    hideDuration={isKeyword}
                     onPress={() => setIndex(i)}
                   />
                 </View>
@@ -341,7 +257,6 @@ const createStyles = (colors: Colors) =>
       shadowRadius: 20,
       elevation: 12,
     },
-    disabled: { opacity: 0.35 },
     titleBlock: { gap: Spacing.xs },
     queueCard: {
       marginTop: Spacing.lg,
@@ -375,23 +290,6 @@ const createStyles = (colors: Colors) =>
       backgroundColor: colors.border,
       marginLeft: Spacing.lg + 42 + Spacing.md,
     },
-    keywordBlock: { gap: Spacing.lg },
-    keywordTitleBox: {
-      backgroundColor: colors.surface,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
-      borderRadius: Radius.lg,
-      maxHeight: ScreenHeight * 0.5,
-      minHeight: ScreenHeight * 0.5,
-    },
-    keywordTitleContent: {
-      flexGrow: 1,
-      justifyContent: "center",
-      alignItems: "center",
-      paddingVertical: Spacing.xl,
-      paddingHorizontal: Spacing.lg,
-    },
-    keywordTitle: { color: colors.text, textAlign: "center" },
     title: { color: colors.text },
     description: { color: colors.text },
     controls: {

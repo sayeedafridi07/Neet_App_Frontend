@@ -1,5 +1,6 @@
 import { getSubjects } from "@/api/subjects.api";
 import Header from "@/components/core/home/Header";
+import ProfileGreeting from "@/components/core/home/ProfileGreeting";
 import SubjectCard, {
   FullNeetCard,
   SubjectCardSkeleton,
@@ -38,17 +39,20 @@ const HomeScreen = () => {
   const subjects = (response?.data?.subjects ?? []).map(toSubject);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.container} edges={["left", "right"]}>
+      <Header />
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl {...pullToRefresh} />}
       >
-        <Header />
+        <ProfileGreeting />
 
-        <AppText variant="subtitle" style={styles.sectionTitle}>
-          Your subjects
-        </AppText>
+        <View style={styles.sectionHeader}>
+          <AppText variant="subtitle" style={styles.sectionTitle}>
+            Your subjects
+          </AppText>
+        </View>
 
         {isLoading ? (
           <View style={styles.list}>
@@ -82,12 +86,16 @@ const createStyles = (colors: Colors) =>
     container: { flex: 1, backgroundColor: colors.background },
     scroll: {
       paddingHorizontal: Spacing.lg,
+      paddingTop: Spacing.xxl,
       paddingBottom: Spacing.section * 2,
     },
-    sectionTitle: {
-      color: colors.text,
+    sectionHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
       marginBottom: Spacing.lg,
     },
+    sectionTitle: { color: colors.text },
     list: { gap: Spacing.lg },
     empty: { alignItems: "center", marginTop: Spacing.xl },
     emptyText: { color: colors.textSecondary },

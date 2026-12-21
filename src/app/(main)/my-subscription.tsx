@@ -66,7 +66,7 @@ const MySubscriptionScreen = () => {
         <EmptyState
           icon="Crown"
           title="No active subscription"
-          message="Upgrade to unlock audio lectures, unlimited MCQ practice and keyword revisions."
+          message="Upgrade to unlock audio lectures, unlimited MCQ practice and chapter keyterms."
           actionLabel="View plans"
           onAction={openPlans}
         />

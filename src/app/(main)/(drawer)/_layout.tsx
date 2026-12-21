@@ -12,6 +12,7 @@ const DrawerLayout = () => {
       screenOptions={{
         headerShown: false,
         drawerType: "front",
+        swipeEnabled: false,
         drawerStyle: {
           backgroundColor: colors.surface,
           width: Math.min(width * 0.7, 300),

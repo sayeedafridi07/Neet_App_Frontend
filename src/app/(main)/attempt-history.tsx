@@ -77,7 +77,10 @@ const AttemptHistoryScreen = () => {
   const attempts = data?.pages.flatMap((p) => p?.data?.attempts ?? []) ?? [];
 
   useEffect(() => {
-    console.log("[attempt-history] attempts:", JSON.stringify(attempts, null, 2));
+    console.log(
+      "[attempt-history] attempts:",
+      JSON.stringify(attempts, null, 2),
+    );
   }, [data]);
   const total = data?.pages[0]?.data?.pagination?.total;
 
@@ -96,7 +99,7 @@ const AttemptHistoryScreen = () => {
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
-      <AppTopBar title="Attempt History" />
+      <AppTopBar title="All Test Results" />
 
       <FlatList
         data={attempts}

@@ -13,9 +13,11 @@ type Colors = ReturnType<typeof useTheme>["colors"];
 type Props = {
   quiz: ApiQuiz;
   onPress: () => void;
+  /** Premium-only for free users: the button is disabled */
+  locked?: boolean;
 };
 
-export function TestSeriesCard({ quiz, onPress }: Props) {
+export function TestSeriesCard({ quiz, onPress, locked = false }: Props) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
@@ -93,7 +95,13 @@ export function TestSeriesCard({ quiz, onPress }: Props) {
           String(quiz.questionCount * quiz.correctMarks),
         )}
       </View>
-      <AppButton onPress={onPress}>Take Test</AppButton>
+      <AppButton
+        onPress={onPress}
+        disabled={locked}
+        variant={locked ? "locked" : "primary"}
+      >
+        Take Test
+      </AppButton>
     </View>
   );
 }

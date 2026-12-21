@@ -1,3 +1,4 @@
+import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
@@ -7,6 +8,7 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
+  View,
   type PressableProps,
 } from "react-native";
 
@@ -26,8 +28,11 @@ export type AppButtonProps = PressableProps & {
    *
    * danger
    * Use for destructive actions such as delete, remove, or cancel subscription.
+   *
+   * locked
+   * Use for premium-only actions the user can't take yet: grey with a lock icon.
    */
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger" | "locked";
 
   /**
    * small
@@ -71,7 +76,8 @@ export function AppButton({
         styles.variants[variant],
         styles.sizes[size],
         state.pressed && styles.pressed,
-        isDisabled && styles.disabled,
+        // Locked already looks inactive, so skip the extra fade
+        isDisabled && variant !== "locked" && styles.disabled,
         typeof style === "function" ? style(state) : style,
       ]}
       disabled={isDisabled}
@@ -82,6 +88,13 @@ export function AppButton({
           size="small"
           color={getLoaderColor(colors, variant)}
         />
+      ) : variant === "locked" ? (
+        <View style={lockedRow}>
+          <AppIcon name="Lock" size={16} color={colors.textSecondary} />
+          <AppText variant="button" style={styles.texts[variant]}>
+            {children}
+          </AppText>
+        </View>
       ) : (
         <AppText variant="button" style={styles.texts[variant]}>
           {children}
@@ -90,6 +103,12 @@ export function AppButton({
     </Pressable>
   );
 }
+
+const lockedRow = {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: Spacing.xs,
+} as const;
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
@@ -129,6 +148,10 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       danger: {
         backgroundColor: colors.error,
       },
+
+      locked: {
+        backgroundColor: colors.border,
+      },
     },
 
     sizes: {
@@ -167,6 +190,10 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
 
       danger: {
         color: colors.onPrimary,
+      },
+
+      locked: {
+        color: colors.textSecondary,
       },
     },
   });

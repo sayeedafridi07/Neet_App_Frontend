@@ -101,9 +101,9 @@ const McqPracticeScreen = () => {
             </AppText>
             <AppText variant="small" style={styles.subtitle}>
               {totalQuestions} ques
-              {progress ? ` • ${progress.totalSets} sets` : ""}
+              {progress ? ` • ${progress.totalSets} Tests` : ""}
               {item.chapter?.subject?.questionsPerSet
-                ? ` • ${item.chapter.subject.questionsPerSet} per set`
+                ? ` • ${item.chapter.subject.questionsPerSet} per test`
                 : ""}
             </AppText>
           </View>

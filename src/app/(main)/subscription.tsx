@@ -40,7 +40,7 @@ const colors = Colors.dark;
 const BENEFITS = [
   "Biology audio lectures, class 11 & 12",
   "Unlimited chapter-wise MCQ practice",
-  "High-yield NCERT keyword revisions",
+  "High-yield NCERT chapter keyterms",
   "Track weak chapters and progress",
 ];
 

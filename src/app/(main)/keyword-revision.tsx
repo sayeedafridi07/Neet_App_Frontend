@@ -11,11 +11,11 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { AudioLecture } from "@/types";
-import type { FlashcardMode } from "./keyword-flashcards";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import type { FlashcardMode } from "./keyword-flashcards";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
 type Styles = ReturnType<typeof createStyles>;
@@ -32,7 +32,7 @@ type Mode = FlashcardMode;
 
 const MODES: { mode: Mode; label: string; icon: IconName }[] = [
   { mode: "line", label: "Line by Line", icon: "List" },
-  { mode: "random", label: "Random Keywords", icon: "Shuffle" },
+  { mode: "random", label: "Random Keyterms", icon: "Shuffle" },
 ];
 
 const KeywordRevisionScreen = () => {
@@ -122,7 +122,7 @@ const KeywordRevisionScreen = () => {
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
-      <AppTopBar title="Keyword Revision" />
+      <AppTopBar title="Chapter Keyterms" />
 
       {classId && classOptions.length > 0 && (
         <AppSegmentedControl
@@ -169,8 +169,8 @@ const KeywordRevisionScreen = () => {
             <Pressable onPress={() => refetch()} style={styles.empty}>
               <AppText variant="small" style={styles.emptyText}>
                 {isError
-                  ? "Couldn't load keyword revisions. Tap to retry."
-                  : "No keyword revisions available yet."}
+                  ? "Couldn't load chapter keyterms. Tap to retry."
+                  : "No chapter keyterms available yet."}
               </AppText>
             </Pressable>
           )

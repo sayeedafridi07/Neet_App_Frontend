@@ -3,7 +3,9 @@ import {
   TestSeriesCard,
   TestSeriesCardSkeleton,
 } from "@/components/core/test-series/TestSeriesCard";
+import PremiumBanner from "@/components/core/premium/PremiumBanner";
 import { AppText } from "@/components/ui/AppText";
+import { useIsPremium } from "@/hooks/useCurrentUser";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
@@ -25,6 +27,7 @@ const PAGE_SIZE = 10;
 const TestSeriesScreen = () => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
+  const isLocked = !useIsPremium();
 
   const {
     data,
@@ -70,11 +73,20 @@ const TestSeriesScreen = () => {
         renderItem={({ item }) => (
           <TestSeriesCard
             quiz={item}
+            locked={isLocked}
             onPress={() => router.push(`/quiz/${item.id}`)}
           />
         )}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          isLocked && quizzes.length > 0 ? (
+            <PremiumBanner
+              title="Unlock Test Series"
+              description="Get exam-ready with full-length NEET mock tests."
+            />
+          ) : null
+        }
         refreshing={pullToRefresh.refreshing}
         onRefresh={pullToRefresh.onRefresh}
         onEndReachedThreshold={0.5}

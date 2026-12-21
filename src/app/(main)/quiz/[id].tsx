@@ -118,11 +118,21 @@ const QuizInstructionScreen = () => {
   const wrongMarks = quiz?.wrongMarks ?? -1;
   const skippedMarks = quiz?.skippedMarks ?? 0;
 
+  const isChapter = quiz?.type === "CHAPTER";
+  const questionsPerSet = quiz?.chapter?.subject?.questionsPerSet;
+  const testQuestionCount =
+    isChapter && questionsPerSet
+      ? Math.min(questionsPerSet, quiz?.questionCount ?? questionsPerSet)
+      : quiz?.questionCount;
+
   const stats = [
-    { label: "Questions", value: quiz?.questionCount ?? "—" },
+    {
+      label: "Questions",
+      value: testQuestionCount ?? "—",
+    },
     {
       label: "Total Marks",
-      value: quiz ? quiz.questionCount * correctMarks : "—",
+      value: testQuestionCount != null ? testQuestionCount * correctMarks : "—",
     },
     {
       label: "Duration",
@@ -170,6 +180,10 @@ const QuizInstructionScreen = () => {
     );
   }
 
+  console.log("====================================");
+  console.log(quiz);
+  console.log("====================================");
+
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <AppTopBar title="Instructions" />
@@ -185,10 +199,11 @@ const QuizInstructionScreen = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Stats (hidden for chapter quizzes) */}
-        {quiz.type !== "CHAPTER" && (
-          <View style={styles.row}>
-            {stats.map((s) => (
+        {/* Stats (duration hidden for chapter quizzes) */}
+        <View style={styles.row}>
+          {stats
+            .filter((s) => !isChapter || s.label !== "Duration")
+            .map((s) => (
               <View key={s.label} style={styles.statCard}>
                 <AppText variant="subtitle" style={styles.statValue}>
                   {s.value}
@@ -198,8 +213,7 @@ const QuizInstructionScreen = () => {
                 </AppText>
               </View>
             ))}
-          </View>
-        )}
+        </View>
 
         {/* Marking scheme */}
         <View style={styles.section}>

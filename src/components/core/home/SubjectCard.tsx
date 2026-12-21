@@ -4,6 +4,7 @@ import { AppText } from "@/components/ui/AppText";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
 import type { Subject } from "@/types";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -51,8 +52,8 @@ const SubjectCard = ({ subject }: { subject: Subject }) => {
           {(
             [
               ["BookOpenCheck", subject.counts.quizzes],
-              ["Headphones", subject.counts.audioLectures],
               ["Key", subject.counts.keywordRevisions],
+              ["Headphones", subject.counts.audioLectures],
             ] as const
           )
             .filter(([, count]) => count > 0)
@@ -106,10 +107,10 @@ export const FullNeetCard = () => {
 
       <View style={styles.cardTop}>
         <AppText variant="display" style={styles.cardTitle}>
-          Full NEET
+          Full Test
         </AppText>
         <AppText variant="small" style={styles.cardTagline}>
-          Full-length mock tests across all subjects
+          Mock & previous papers test
         </AppText>
       </View>
 
@@ -119,6 +120,16 @@ export const FullNeetCard = () => {
             <AppIcon name="Timer" size={14} color={colors.onCard} />
             <AppText variant="caption" style={styles.chipText}>
               Test Series
+            </AppText>
+          </View>
+          <View style={styles.chip}>
+            <Image
+              source={CROWN_IMAGE}
+              style={styles.crown}
+              contentFit="contain"
+            />
+            <AppText variant="caption" style={styles.chipText}>
+              Premium
             </AppText>
           </View>
         </View>
@@ -135,6 +146,7 @@ export const FullNeetCard = () => {
 };
 
 const FULL_NEET_COLOR = "#0F766E";
+const CROWN_IMAGE = require("../../../assets/images/crown.png");
 
 /** Placeholder matching SubjectCard's layout. */
 export const SubjectCardSkeleton = () => {
@@ -215,6 +227,7 @@ const createStyles = (colors: Colors) =>
       justifyContent: "center",
     },
     chipText: { color: colors.onCard },
+    crown: { width: 16, height: 16 },
     playButton: {
       width: 52,
       height: 52,

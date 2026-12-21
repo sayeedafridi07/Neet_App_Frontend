@@ -106,8 +106,8 @@ const SubjectDetailScreen = () => {
       {
         key: "keywords",
         count: subject.counts.keywordRevisions,
-        title: "Keyword Revision",
-        meta: `Revision · ${subject.counts.keywordRevisions} keywords`,
+        title: "Chapter Keyterms",
+        meta: `Keyterms · ${subject.counts.keywordRevisions} terms`,
         icon: "Key",
         variant: "tint",
         href: {
@@ -119,7 +119,7 @@ const SubjectDetailScreen = () => {
         key: "mcq",
         count: subject.counts.quizzes,
         title: "MCQ Practice",
-        meta: `Practice · ${subject.counts.quizzes} quizzes`,
+        meta: `Chapter & Std wise · ${subject.counts.quizzes} tests`,
         icon: "BookOpenCheck",
         variant: "outline",
         href: {

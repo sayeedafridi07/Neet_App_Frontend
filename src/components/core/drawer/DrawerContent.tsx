@@ -1,18 +1,19 @@
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
 import UserAvatar from "@/components/ui/UserAvatar";
+import { FontSizeInfoSheet } from "./FontSizeInfoSheet";
 import { WIDE_LOGOS } from "@/constants/logos";
 import { useAuthStore } from "@/store/authStore";
 import { Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import { rateApp, shareApp } from "@/utils/appLinks";
+import { shareApp } from "@/utils/appLinks";
 import { Image } from "expo-image";
 import { Href, router } from "expo-router";
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
 } from "expo-router/drawer";
-import { ComponentProps } from "react";
+import { ComponentProps, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
@@ -28,8 +29,8 @@ const ITEMS: {
   { icon: "ClipboardCheck", title: "Test Series", href: "/test-series" },
   { icon: "Crown", title: "My Subscription", href: "/my-subscription" },
   { icon: "MessageCircleMore", title: "Help & Support", href: "/help-support" },
-  { icon: "Star", title: "Rate Our App", action: rateApp },
   { icon: "Share2", title: "Share App", action: shareApp },
+  { icon: "ALargeSmall", title: "Font Size" },
 ];
 
 const DrawerContent = ({ navigation }: DrawerContentComponentProps) => {
@@ -37,6 +38,7 @@ const DrawerContent = ({ navigation }: DrawerContentComponentProps) => {
   const styles = createStyles(colors);
   const user = useAuthStore((state) => state.user);
   const name = user?.name?.trim() || "Student";
+  const [fontInfoOpen, setFontInfoOpen] = useState(false);
 
   const go = (href?: Href, action?: () => void) => {
     navigation.closeDrawer();
@@ -66,7 +68,11 @@ const DrawerContent = ({ navigation }: DrawerContentComponentProps) => {
       {ITEMS.map((item) => (
         <Pressable
           key={item.title}
-          onPress={() => go(item.href, item.action)}
+          onPress={() =>
+            item.title === "Font Size"
+              ? (navigation.closeDrawer(), setFontInfoOpen(true))
+              : go(item.href, item.action)
+          }
           style={({ pressed }) => [styles.item, pressed && styles.dim]}
         >
           <AppIcon name={item.icon} size={24} color={colors.text} />
@@ -85,6 +91,11 @@ const DrawerContent = ({ navigation }: DrawerContentComponentProps) => {
           accessibilityLabel="Gemi"
         />
       </View>
+
+      <FontSizeInfoSheet
+        visible={fontInfoOpen}
+        onClose={() => setFontInfoOpen(false)}
+      />
     </DrawerContentScrollView>
   );
 };

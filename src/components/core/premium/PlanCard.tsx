@@ -45,7 +45,9 @@ const PlanCard = ({ plan, selected, onPress }: PlanCardProps) => {
       : 0;
   const monthly = perMonth(plan);
   const offerText =
-    savings > 0 && plan.offerValidTill ? offerEndsLabel(plan.offerValidTill) : null;
+    savings > 0 && plan.offerValidTill
+      ? offerEndsLabel(plan.offerValidTill)
+      : null;
   const tint = selected ? styles.selectedText : styles.planText;
 
   return (
@@ -80,7 +82,9 @@ const PlanCard = ({ plan, selected, onPress }: PlanCardProps) => {
           {plan.name}
         </AppText>
         <AppText variant="small" style={styles.mutedText}>
-          {monthly ? `${validityLabel(plan)} · ${monthly}` : validityLabel(plan)}
+          {monthly
+            ? `${validityLabel(plan)} · ${monthly}`
+            : validityLabel(plan)}
         </AppText>
       </View>
 

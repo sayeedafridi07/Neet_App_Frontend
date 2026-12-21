@@ -217,7 +217,7 @@ const PerformanceScreen = () => {
             color={colors.textSecondary}
           />
           <AppText variant="bodyMedium" style={styles.linkText}>
-            Attempt history
+            All Test Results
           </AppText>
           <AppIcon name="ChevronRight" size={20} color={colors.textMuted} />
         </Pressable>

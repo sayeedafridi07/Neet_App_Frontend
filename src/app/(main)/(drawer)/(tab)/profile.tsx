@@ -11,16 +11,12 @@ import { useIsPremium } from "@/hooks/useCurrentUser";
 import { useAuthStore } from "@/store/authStore";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import {
-  openPrivacyPolicy,
-  openTerms,
-  rateApp,
-  shareApp,
-} from "@/utils/appLinks";
+import { openPrivacyPolicy, openTerms, shareApp } from "@/utils/appLinks";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
-import { useState, type ComponentProps } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { setStatusBarStyle } from "expo-status-bar";
+import { useCallback, useState, type ComponentProps } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -45,6 +41,14 @@ const ProfileScreen = () => {
   const isPremiumUser = useIsPremium();
   const [showLogout, setShowLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  // Light status bar icons over the full-bleed photo while this tab is shown
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle("light");
+      return () => setStatusBarStyle("auto");
+    }, []),
+  );
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -113,12 +117,6 @@ const ProfileScreen = () => {
           onPress: () => router.push("/help-support"),
         },
         {
-          key: "rate-app",
-          icon: "Star",
-          title: "Rate Our App",
-          onPress: rateApp,
-        },
-        {
           key: "share-app",
           icon: "Share2",
           title: "Share App",
@@ -176,7 +174,7 @@ const ProfileScreen = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.container} edges={["left", "right"]}>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -189,6 +187,11 @@ const ProfileScreen = () => {
             cachePolicy="memory-disk"
             transition={150}
             accessibilityLabel={user?.name ?? undefined}
+          />
+          {/* Keeps the status bar readable over bright photos */}
+          <LinearGradient
+            colors={["rgba(0, 0, 0, 0.45)", "transparent"]}
+            style={styles.profileTopGradient}
           />
           <LinearGradient
             colors={["transparent", "rgba(0, 0, 0, 0.75)"]}
@@ -207,7 +210,7 @@ const ProfileScreen = () => {
         {!isPremiumUser && (
           <PremiumBanner
             title="Unlock Premium"
-            description="Get audio lectures, unlimited MCQ practice and keyword revisions."
+            description="Get audio lectures, unlimited MCQ practice and chapter keyterms."
           />
         )}
 
@@ -257,18 +260,24 @@ const createStyles = (colors: Colors) =>
 
     content: {
       paddingHorizontal: Spacing.lg,
-      paddingTop: Spacing.xl,
       paddingBottom: Spacing.section,
       gap: Spacing.xxl,
     },
 
     profileCard: {
-      width: "100%",
+      marginHorizontal: -Spacing.lg,
       aspectRatio: 1,
-      borderRadius: Radius.lg,
       overflow: "hidden",
       backgroundColor: colors.surface,
       justifyContent: "flex-end",
+    },
+
+    profileTopGradient: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      top: 0,
+      height: 120,
     },
 
     profileGradient: {
