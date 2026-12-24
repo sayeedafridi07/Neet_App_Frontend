@@ -38,6 +38,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     web: { ...config.web, favicon: icon },
     plugins,
+    // OTA: each variant's binary listens on its own channel (named after the variant),
+    // so `eas update --channel jee-hi` only reaches GemiJEE Hindi builds.
+    updates: {
+      ...config.updates,
+      requestHeaders: { 'expo-channel-name': variant },
+    },
     extra: {
       ...config.extra,
       app: { slug: app.slug },

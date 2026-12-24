@@ -1,4 +1,5 @@
 import { toastConfig } from "@/components/ui/AppToast";
+import { UpdateSheet } from "@/components/core/UpdateSheet";
 import { OfflineScreen } from "@/components/ui/OfflineScreen";
 import { queryClient } from "@/config/queryClient";
 import { useAppState } from "@/hooks/useAppState";
@@ -44,6 +45,7 @@ const InitialLayout = () => {
       </Stack>
 
       <OfflineScreen />
+      <UpdateSheet />
 
       {/* On iOS, native modals cover the root view; FullWindowOverlay keeps toasts on top */}
       {Platform.OS === "ios" ? (

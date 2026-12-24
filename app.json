@@ -10,7 +10,8 @@
     "ios": {
       "icon": "./src/assets/branding/neet-en/icon.png",
       "bundleIdentifier": "in.gemineet.en",
-      "googleServicesFile": "./GoogleService-Info.plist"
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "buildNumber": "1"
     },
     "android": {
       "adaptiveIcon": {
@@ -20,7 +21,8 @@
       "predictiveBackGestureEnabled": false,
       "package": "in.gemineet.en",
       "softwareKeyboardLayoutMode": "pan",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "versionCode": 1
     },
     "web": {
       "output": "static",
@@ -75,6 +77,20 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "runtimeVersion": {
+      "policy": "nativeVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/91d54c97-21f1-4a72-b303-e1d39a52762f"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "91d54c97-21f1-4a72-b303-e1d39a52762f"
+      }
     }
   }
 }
+
+// OTA RELEASE COMMAND
+// APP_VARIANT=neet-en npm run update -- --message "Updated Profile Screen"

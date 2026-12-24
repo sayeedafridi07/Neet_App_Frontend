@@ -29,6 +29,7 @@
     "expo-status-bar": "~57.0.1",
     "expo-symbols": "~57.0.3",
     "expo-system-ui": "~57.0.4",
+    "expo-updates": "~57.0.29",
     "expo-web-browser": "~57.0.3",
     "katex": "^0.19.1",
     "lucide-react-native": "^1.39.0",
@@ -67,7 +68,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "update": "eas update --channel ${APP_VARIANT:?Set APP_VARIANT, e.g. APP_VARIANT=neet-en} --environment production --platform android"
   },
   "private": true
 }
