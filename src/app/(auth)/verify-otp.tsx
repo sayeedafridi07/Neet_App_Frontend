@@ -20,7 +20,7 @@ const VerifyOtpScreen = () => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const router = useRouter();
-  const { setToken, setUser } = useAuthStore((state) => state);
+  const { setTokens, setUser } = useAuthStore((state) => state);
   const { phone, reqId: initialReqId } = useLocalSearchParams<{
     phone: string;
     reqId: string;
@@ -42,7 +42,10 @@ const VerifyOtpScreen = () => {
       const isProfileComplete = response?.data?.user?.profileComplete ?? false;
 
       if (isProfileComplete) {
-        setToken(response?.data?.accessToken ?? null);
+        setTokens(
+          response?.data?.accessToken ?? null,
+          response?.data?.refreshToken ?? null,
+        );
         setUser(response?.data?.user ?? null);
         showToast({
           type: "success",
@@ -50,7 +53,10 @@ const VerifyOtpScreen = () => {
           message: response?.message ?? "OTP verified successfully",
         });
       } else {
-        setToken(response?.data?.accessToken ?? null);
+        setTokens(
+          response?.data?.accessToken ?? null,
+          response?.data?.refreshToken ?? null,
+        );
         router.replace({
           pathname: "/complete-profile",
           params: {

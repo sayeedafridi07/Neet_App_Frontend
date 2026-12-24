@@ -1,5 +1,6 @@
 import { logout as logoutApi } from "@/api/auth.api";
 import { APP_CONTENT } from "@/constants/appContent";
+import { queryClient } from "@/config/queryClient";
 import PremiumBanner from "@/components/core/premium/PremiumBanner";
 import { LogoutConfirmSheet } from "@/components/core/profile/LogoutConfirmSheet";
 import AppIcon from "@/components/ui/AppIcon";
@@ -61,6 +62,7 @@ const ProfileScreen = () => {
       setLoggingOut(false);
       setShowLogout(false);
       logout();
+      queryClient.clear();
     }
   };
 

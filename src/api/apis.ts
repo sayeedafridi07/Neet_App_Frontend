@@ -10,6 +10,7 @@ export const authEndpoints = {
   VERIFY_OTP_API: BASE_URL + "/auth/verify-otp",
   REGISTER_API: BASE_URL + "/auth/register",
   LOGOUT_API: BASE_URL + "/auth/logout",
+  REFRESH_TOKEN_API: BASE_URL + "/auth/refresh",
 };
 
 // AUDIO ENDPOINTS

@@ -25,6 +25,7 @@ export interface AuthUser {
 
 export interface VerifyOtpData {
   accessToken: string;
+  refreshToken: string;
   user: AuthUser;
 }
 
