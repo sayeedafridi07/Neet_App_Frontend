@@ -1,6 +1,8 @@
 import type { AxiosRequestConfig, Method } from "axios";
 import axios, { isAxiosError } from "axios";
+import { getUniqueId } from "react-native-device-info";
 
+import { currentApp } from "@/config/currentApp";
 import { queryClient } from "@/config/queryClient";
 import { useAuthStore } from "@/store/authStore";
 
@@ -31,6 +33,8 @@ export const apiConnector = async ({
   const token = useAuthStore.getState().token;
 
   const requestHeaders: Record<string, string> = {
+    "x-app": currentApp.slug,
+    "x-device-id": await getUniqueId(),
     ...headers,
   };
 

@@ -1,6 +1,8 @@
+import { currentApp } from "@/config/currentApp";
+
 export const Colors = {
   light: {
-    primary: "#2383E2",
+    primary: currentApp.primaryColor,
     secondary: "#17212B",
     background: "#FFFFFF",
     surface: "#F4F7FB",
@@ -22,7 +24,7 @@ export const Colors = {
   },
 
   dark: {
-    primary: "#2383E2",
+    primary: currentApp.primaryColor,
     secondary: "#FFFFFF",
     background: "#121212",
     surface: "#1E2228",

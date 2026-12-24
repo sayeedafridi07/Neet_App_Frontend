@@ -1,4 +1,5 @@
 import { logout as logoutApi } from "@/api/auth.api";
+import { APP_CONTENT } from "@/constants/appContent";
 import PremiumBanner from "@/components/core/premium/PremiumBanner";
 import { LogoutConfirmSheet } from "@/components/core/profile/LogoutConfirmSheet";
 import AppIcon from "@/components/ui/AppIcon";
@@ -210,7 +211,7 @@ const ProfileScreen = () => {
         {!isPremiumUser && (
           <PremiumBanner
             title="Unlock Premium"
-            description="Get audio lectures, unlimited MCQ practice and chapter keyterms."
+            description={APP_CONTENT.premiumDescription}
           />
         )}
 

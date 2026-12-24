@@ -83,6 +83,7 @@ const createStyles = (colors: Colors) =>
     },
     header: {
       paddingHorizontal: Spacing.lg,
+      paddingTop: Spacing.sm,
       paddingBottom: Spacing.md,
       flexDirection: "row",
       justifyContent: "space-between",

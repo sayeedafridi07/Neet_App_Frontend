@@ -1,3 +1,4 @@
+import { currentApp } from "@/config/currentApp";
 import notifee, {
   AndroidImportance,
   AndroidStyle,
@@ -32,7 +33,7 @@ export const useNotificationHandlers = () => {
 
     notifee.createChannel({
       id: "default",
-      name: "Gemineet Notifications",
+      name: `${currentApp.brand} Notifications`,
       importance: AndroidImportance.HIGH,
       sound: "default",
       vibration: true,
@@ -47,8 +48,8 @@ export const useNotificationHandlers = () => {
 
         await notifee.incrementBadgeCount();
         await notifee.displayNotification({
-          title: remoteMessage.notification?.title || "Gemineet",
-          body: remoteMessage.notification?.body || "Welcome to Gemineet!",
+          title: remoteMessage.notification?.title || currentApp.brand,
+          body: remoteMessage.notification?.body || `Welcome to ${currentApp.brand}!`,
           data: remoteMessage.data,
           android: {
             channelId: "default",

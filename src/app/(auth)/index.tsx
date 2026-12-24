@@ -3,7 +3,8 @@ import { AppButton } from "@/components/ui/AppButton";
 import { AppInput } from "@/components/ui/AppInput";
 import { AppText } from "@/components/ui/AppText";
 import { APP_VERSION } from "@/constants";
-import { WIDE_LOGOS } from "@/constants/logos";
+import { LOGIN_ILLUSTRATION, WIDE_LOGOS } from "@/constants/logos";
+import { currentApp } from "@/config/currentApp";
 import { mobileSchema } from "@/schema/auth.schema";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
@@ -89,7 +90,7 @@ const SendOtpScreen = () => {
           style={[styles.illustrationContainer, { height: windowHeight * 0.3 }]}
         >
           <Image
-            source={require("../../assets/images/login_illustration.webp")}
+            source={LOGIN_ILLUSTRATION}
             style={styles.illustration}
             contentFit="cover"
             contentPosition="center"
@@ -129,7 +130,7 @@ const SendOtpScreen = () => {
             />
             <View style={styles.taglineContainer}>
               <AppText variant="title" style={styles.title}>
-                Your NEET and Board
+                Your {currentApp.exam.toUpperCase()} and Board
               </AppText>
               {/* "partner" sits beside "preparation" with its underline below it */}
               <View style={styles.partnerRow}>
@@ -155,7 +156,7 @@ const SendOtpScreen = () => {
                     >
                       <Path
                         d="M3 6 C 30 2.5, 65 1.5, 97 3"
-                        stroke="#2383E2"
+                        stroke={colors.primary}
                         strokeWidth={2.5}
                         strokeLinecap="round"
                         fill="none"

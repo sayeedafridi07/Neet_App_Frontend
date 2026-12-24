@@ -1,3 +1,4 @@
+import { currentApp } from "@/config/currentApp";
 import notifee from "@notifee/react-native";
 import { getApp } from "@react-native-firebase/app";
 import {
@@ -32,7 +33,7 @@ export const useNotificationPermission = () => {
         await registerDeviceForRemoteMessages(messagingInstance);
       }
 
-      await subscribeToTopic(messagingInstance, "GEMINEET");
+      await subscribeToTopic(messagingInstance, currentApp.slug);
 
       const token = await getToken(messagingInstance);
       console.log("FCM Token:", token);

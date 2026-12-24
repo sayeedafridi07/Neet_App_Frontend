@@ -7,9 +7,104 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:775575779553:android:f929b52fcdca3636e91fa0",
+        "mobilesdk_app_id": "1:775575779553:android:5fe5ded88f5bb3cce91fa0",
         "android_client_info": {
-          "package_name": "in.gemineet"
+          "package_name": "in.gemijee.en"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC59VLDixVha_Yo4oEAx8i9OMEDb79LkCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:775575779553:android:3153b064bc82fb6ce91fa0",
+        "android_client_info": {
+          "package_name": "in.gemijee.gu"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC59VLDixVha_Yo4oEAx8i9OMEDb79LkCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:775575779553:android:97e425719cd9e3fae91fa0",
+        "android_client_info": {
+          "package_name": "in.gemijee.hi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC59VLDixVha_Yo4oEAx8i9OMEDb79LkCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:775575779553:android:b9444e3de2248cd6e91fa0",
+        "android_client_info": {
+          "package_name": "in.gemineet.en"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC59VLDixVha_Yo4oEAx8i9OMEDb79LkCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:775575779553:android:d77b06e01e0a2fe9e91fa0",
+        "android_client_info": {
+          "package_name": "in.gemineet.gu"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC59VLDixVha_Yo4oEAx8i9OMEDb79LkCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:775575779553:android:1c33bfcdd3a99a13e91fa0",
+        "android_client_info": {
+          "package_name": "in.gemineet.hi"
         }
       },
       "oauth_client": [],

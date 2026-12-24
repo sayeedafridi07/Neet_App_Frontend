@@ -4,27 +4,27 @@
     "slug": "gemineet",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./src/assets/images/logo.png",
+    "icon": "./src/assets/branding/neet-en/icon.png",
     "scheme": "gemineet",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./src/assets/images/logo.png",
-      "bundleIdentifier": "in.gemineet",
+      "icon": "./src/assets/branding/neet-en/icon.png",
+      "bundleIdentifier": "in.gemineet.en",
       "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./src/assets/images/logo.png"
+        "foregroundImage": "./src/assets/branding/neet-en/icon.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "in.gemineet",
+      "package": "in.gemineet.en",
       "softwareKeyboardLayoutMode": "pan",
       "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",
-      "favicon": "./src/assets/images/logo.png"
+      "favicon": "./src/assets/branding/neet-en/icon.png"
     },
     "plugins": [
       "expo-router",
@@ -32,12 +32,12 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFFFFF",
-          "image": "./src/assets/images/logo_wide.png",
+          "image": "./src/assets/branding/neet-en/logo.png",
           "imageWidth": 180,
           "resizeMode": "contain",
           "dark": {
             "backgroundColor": "#191919",
-            "image": "./src/assets/images/logo_wide_dark.png"
+            "image": "./src/assets/branding/neet-en/logo-dark.png"
           }
         }
       ],
@@ -60,7 +60,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./src/assets/images/icon.png",
+          "icon": "./src/assets/branding/neet-en/icon.png",
           "color": "#2383E2"
         }
       ],

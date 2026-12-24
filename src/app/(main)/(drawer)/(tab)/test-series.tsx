@@ -1,3 +1,4 @@
+import { APP_CONTENT } from "@/constants/appContent";
 import { getQuizzes } from "@/api/quizzes.api";
 import {
   TestSeriesCard,
@@ -83,7 +84,7 @@ const TestSeriesScreen = () => {
           isLocked && quizzes.length > 0 ? (
             <PremiumBanner
               title="Unlock Test Series"
-              description="Get exam-ready with full-length NEET mock tests."
+              description={APP_CONTENT.testSeriesDescription}
             />
           ) : null
         }

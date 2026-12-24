@@ -2,7 +2,7 @@ import { getSubjects } from "@/api/subjects.api";
 import Header from "@/components/core/home/Header";
 import ProfileGreeting from "@/components/core/home/ProfileGreeting";
 import SubjectCard, {
-  FullNeetCard,
+  FullTestCard,
   SubjectCardSkeleton,
 } from "@/components/core/home/SubjectCard";
 import { AppText } from "@/components/ui/AppText";
@@ -73,7 +73,7 @@ const HomeScreen = () => {
             {subjects.map((s) => (
               <SubjectCard key={s.slug} subject={s} />
             ))}
-            <FullNeetCard />
+            <FullTestCard />
           </View>
         )}
       </ScrollView>

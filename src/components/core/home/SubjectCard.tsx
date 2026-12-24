@@ -81,8 +81,8 @@ const SubjectCard = ({ subject }: { subject: Subject }) => {
 
 export default SubjectCard;
 
-/** CTA card for full-syllabus NEET mock tests — opens the Test Series tab. */
-export const FullNeetCard = () => {
+/** CTA card for full-syllabus mock tests — opens the Test Series tab. */
+export const FullTestCard = () => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const isPremiumUser = useIsPremium();
@@ -92,7 +92,7 @@ export const FullNeetCard = () => {
       onPress={() => router.push("/test-series")}
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: FULL_NEET_COLOR },
+        { backgroundColor: FULL_TEST_COLOR },
         pressed && { transform: [{ scale: 0.98 }], opacity: 0.92 },
       ]}
     >
@@ -149,7 +149,7 @@ export const FullNeetCard = () => {
   );
 };
 
-const FULL_NEET_COLOR = "#0F766E";
+const FULL_TEST_COLOR = "#0F766E";
 const CROWN_IMAGE = require("../../../assets/images/crown.png");
 
 /** Placeholder matching SubjectCard's layout. */

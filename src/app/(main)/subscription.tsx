@@ -7,6 +7,8 @@ import PlanCard from "@/components/core/premium/PlanCard";
 import { AppButton } from "@/components/ui/AppButton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
+import { currentApp } from "@/config/currentApp";
+import { APP_CONTENT } from "@/constants/appContent";
 import { CURRENT_USER_KEY } from "@/hooks/useCurrentUser";
 import { useAuthStore } from "@/store/authStore";
 import { Colors, Radius, Spacing } from "@/theme";
@@ -37,12 +39,7 @@ const BG_IMAGE =
 
 const colors = Colors.dark;
 
-const BENEFITS = [
-  "Biology audio lectures, class 11 & 12",
-  "Unlimited chapter-wise MCQ practice",
-  "High-yield NCERT chapter keyterms",
-  "Track weak chapters and progress",
-];
+const BENEFITS = APP_CONTENT.premiumBenefits;
 
 // Spotify-style fine print for the selected plan.
 const footerText = (plan: SubscriptionPlan) => {
@@ -137,7 +134,7 @@ const SubscriptionScreen = () => {
         order_id: order.orderId,
         amount: order.amount,
         currency: order.currency,
-        name: "Gemineet",
+        name: currentApp.brand,
         description: plan.name,
         prefill: { name: user?.name ?? undefined, contact: user?.phone },
         theme: { color: colors.primary },
@@ -196,7 +193,7 @@ const SubscriptionScreen = () => {
         <View style={styles.hero}>
           <View style={styles.brandRow}>
             <AppText variant="display" style={styles.onPhoto}>
-              Gemineet
+              {currentApp.brand}
             </AppText>
             <View style={styles.proTag}>
               <AppText variant="subtitle" style={styles.onPhoto}>
@@ -205,7 +202,7 @@ const SubscriptionScreen = () => {
             </View>
           </View>
           <AppText variant="default" style={styles.heroSub}>
-            Unlock everything you need to crack NEET
+            {APP_CONTENT.premiumTagline}
           </AppText>
         </View>
 

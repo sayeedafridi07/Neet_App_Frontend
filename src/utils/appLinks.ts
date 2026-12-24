@@ -1,8 +1,10 @@
 import { Linking, Share } from "react-native";
 
-const ANDROID_PACKAGE = "in.gemineet";
+import { currentApp } from "@/config/currentApp";
+
+const ANDROID_PACKAGE = currentApp.bundleId;
 export const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
-const SHARE_MESSAGE = `Preparing for NEET? Try the GemiNeet app: ${PLAY_STORE_URL}`;
+const SHARE_MESSAGE = `Preparing for ${currentApp.exam.toUpperCase()}? Try the ${currentApp.brand} app: ${PLAY_STORE_URL}`;
 
 export const shareApp = () =>
   Share.share({ message: SHARE_MESSAGE }).catch(() => {});
