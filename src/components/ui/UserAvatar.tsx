@@ -1,6 +1,6 @@
-import type { AuthUser } from "@/types";
 import { Radius } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
+import type { AuthUser } from "@/types";
 import { Image } from "expo-image";
 
 type Props = {
@@ -12,7 +12,7 @@ export const getAvatarUrl = (
   user: Pick<AuthUser, "name" | "profileImageUrl"> | null | undefined,
 ) =>
   user?.profileImageUrl?.trim() ||
-  `https://api.dicebear.com/10.x/initial-face/svg?seed=${encodeURIComponent(
+  `https://api.dicebear.com/11.x/voxel-art/svg?seed=${encodeURIComponent(
     user?.name?.trim() || "Student",
   )}`;
 
