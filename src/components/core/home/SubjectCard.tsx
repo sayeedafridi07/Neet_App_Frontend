@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/core/performance/Skeleton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
+import { currentApp } from "@/config/currentApp";
 import { useIsPremium } from "@/hooks/useCurrentUser";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
@@ -12,6 +13,39 @@ import { Pressable, StyleSheet, View } from "react-native";
 type Colors = ReturnType<typeof useTheme>["colors"];
 
 const CARD_HEIGHT = 190;
+
+type FullTestText = {
+  title: string;
+  tagline: string;
+  testSeries: string;
+  premium: string;
+};
+
+const FULL_TEST_TEXT_BY_LANGUAGE: Record<
+  typeof currentApp.language,
+  FullTestText
+> = {
+  en: {
+    title: "Full Test",
+    tagline: "Mock & previous papers test",
+    testSeries: "Test Series",
+    premium: "Premium",
+  },
+  hi: {
+    title: "फुल टेस्ट",
+    tagline: "मॉक और पिछले वर्षों के पेपर",
+    testSeries: "टेस्ट सीरीज़",
+    premium: "प्रीमियम",
+  },
+  gu: {
+    title: "ફુલ ટેસ્ટ",
+    tagline: "મોક અને પાછલાં વર્ષોનાં પેપર",
+    testSeries: "ટેસ્ટ સિરીઝ",
+    premium: "પ્રીમિયમ",
+  },
+};
+
+const FULL_TEST_TEXT = FULL_TEST_TEXT_BY_LANGUAGE[currentApp.language];
 
 const SubjectCard = ({ subject }: { subject: Subject }) => {
   const { colors } = useTheme();
@@ -109,10 +143,10 @@ export const FullTestCard = () => {
 
       <View style={styles.cardTop}>
         <AppText variant="display" style={styles.cardTitle}>
-          Full Test
+          {FULL_TEST_TEXT.title}
         </AppText>
         <AppText variant="small" style={styles.cardTagline}>
-          Mock & previous papers test
+          {FULL_TEST_TEXT.tagline}
         </AppText>
       </View>
 
@@ -121,7 +155,7 @@ export const FullTestCard = () => {
           <View style={styles.chip}>
             <AppIcon name="Timer" size={14} color={colors.onCard} />
             <AppText variant="caption" style={styles.chipText}>
-              Test Series
+              {FULL_TEST_TEXT.testSeries}
             </AppText>
           </View>
           {!isPremiumUser && (
@@ -132,7 +166,7 @@ export const FullTestCard = () => {
                 contentFit="contain"
               />
               <AppText variant="caption" style={styles.chipText}>
-                Premium
+                {FULL_TEST_TEXT.premium}
               </AppText>
             </View>
           )}

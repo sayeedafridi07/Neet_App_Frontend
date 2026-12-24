@@ -101,7 +101,7 @@ const SubjectPerformanceScreen = () => {
   const { data: summary } = overview;
   const { data: chapterList = [] } = chapters;
   const subjectName = params.name || "Subject";
-  const subjectTint = subjectColor(params.slug, colors);
+  const subjectTint = subjectColor(params.slug);
   const subjectLevel = summary ? classifyPerformance(summary) : null;
   const notPractised =
     !!summary &&

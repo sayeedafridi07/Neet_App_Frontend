@@ -24,7 +24,7 @@ const SubjectPerformanceCard = ({ item, onPress }: Props) => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const slug = item.subjectName.toLowerCase();
-  const tint = subjectColor(slug, colors);
+  const tint = subjectColor(slug);
   const level = classifyPerformance(item);
   const rated = level !== "INSUFFICIENT_DATA" && level !== "NOT_STARTED";
   const notStarted = level === "NOT_STARTED";

@@ -5,6 +5,7 @@ import AppIcon from "@/components/ui/AppIcon";
 import AppSegmentedControl from "@/components/ui/AppSegmentedControl";
 import { AppText } from "@/components/ui/AppText";
 import AppTopBar from "@/components/ui/AppTopBar";
+import { currentApp } from "@/config/currentApp";
 import { useClasses } from "@/hooks/useClasses";
 import { useIsPremium } from "@/hooks/useCurrentUser";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -13,10 +14,50 @@ import { useTheme } from "@/theme/use-theme";
 import type { ApiQuiz } from "@/types";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { useMemo, useState } from "react";
+import {
+  FlatList,
+  Pressable,
+  SectionList,
+  StyleSheet,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
+
+type ChapterSection = {
+  key: string;
+  number: number;
+  title: string;
+  expanded: boolean;
+  data: ApiQuiz[]; // empty while the chapter is collapsed
+};
+
+// JEE chapters hold several quizzes, so they are listed under their chapter
+const GROUP_BY_CHAPTER = currentApp.exam === "jee";
+const NO_CHAPTER_KEY = "no-chapter";
+
+const groupByChapter = (
+  quizzes: ApiQuiz[],
+  collapsed: Set<string>,
+): ChapterSection[] => {
+  const groups = new Map<string, ApiQuiz[]>();
+  for (const quiz of quizzes) {
+    const key = quiz.chapter?.id ?? quiz.chapterId ?? NO_CHAPTER_KEY;
+    const group = groups.get(key);
+    if (group) group.push(quiz);
+    else groups.set(key, [quiz]);
+  }
+
+  return Array.from(groups, ([key, items], index) => ({
+    key,
+    number: index + 1,
+    title: items[0].chapter?.name ?? "Other",
+    expanded: !collapsed.has(key),
+    data: collapsed.has(key) ? [] : items,
+  }));
+};
 
 const McqPracticeScreen = () => {
   const { colors } = useTheme();
@@ -49,6 +90,23 @@ const McqPracticeScreen = () => {
     enabled: !!subjectId && !!classId,
   });
   const { quizzes = [] } = response?.data || {};
+
+  // Chapters start expanded; the chevron collapses one
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const toggle = (key: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const sections = useMemo(
+    () =>
+      GROUP_BY_CHAPTER
+        ? groupByChapter(response?.data?.quizzes ?? [], collapsed)
+        : [],
+    [response, collapsed],
+  );
 
   // isLoading is only true while a request is in flight, so a disabled
   // quizzes query (no class yet) doesn't spin forever
@@ -97,7 +155,9 @@ const McqPracticeScreen = () => {
               numberOfLines={2}
               style={styles.title}
             >
-              {item.chapter?.name ?? item.title}
+              {GROUP_BY_CHAPTER
+                ? item.title
+                : (item.chapter?.name ?? item.title)}
             </AppText>
             <AppText variant="small" style={styles.subtitle}>
               {totalQuestions} ques
@@ -133,6 +193,106 @@ const McqPracticeScreen = () => {
     );
   };
 
+  const renderSectionHeader = ({ section }: { section: ChapterSection }) => (
+    <Pressable
+      onPress={() => toggle(section.key)}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: section.expanded }}
+      style={[
+        styles.sectionHeader,
+        !section.expanded && styles.sectionHeaderCollapsed,
+      ]}
+    >
+      <View style={styles.info}>
+        <AppText variant="overline" style={styles.chapterNumber}>
+          CHAPTER {section.number}
+        </AppText>
+        <AppText variant="cardTitle" style={styles.title}>
+          {section.title}
+        </AppText>
+      </View>
+      <AppIcon
+        name={section.expanded ? "ChevronUp" : "ChevronDown"}
+        size={20}
+        color={colors.text}
+      />
+    </Pressable>
+  );
+
+  const renderSectionItem = ({
+    item,
+    index,
+    section,
+  }: {
+    item: ApiQuiz;
+    index: number;
+    section: ChapterSection;
+  }) => (
+    <View
+      style={[
+        styles.sectionItem,
+        index === section.data.length - 1 && styles.sectionItemLast,
+      ]}
+    >
+      {renderItem({ item, index })}
+    </View>
+  );
+
+  const listHeader =
+    quizzes.length > 0 ? (
+      <View>
+        {isLocked && (
+          <PremiumBanner
+            title={`Unlock ${className}`}
+            description="Practise every chapter with full MCQ sets."
+            style={styles.banner}
+          />
+        )}
+        <View style={styles.header}>
+          <AppText variant="subtitle" style={styles.headerTitle}>
+            {className} MCQs
+          </AppText>
+          <AppText variant="small" style={styles.headerMeta}>
+            {quizzes.length} {quizzes.length === 1 ? "MCQ" : "MCQs"}
+            {totalQuestions > 0 ? ` • ${totalQuestions} questions` : ""}
+          </AppText>
+        </View>
+      </View>
+    ) : null;
+
+  const listEmpty =
+    isLoading ? (
+      <View style={styles.skeletons}>
+        <View style={styles.header}>
+          <Skeleton width="50%" height={20} />
+          <Skeleton width="35%" height={12} />
+        </View>
+        {Array.from({ length: 6 }, (_, i) => (
+          <View key={i} style={styles.card}>
+            <View style={styles.cardHeader}>
+              <Skeleton width={44} height={44} radius={Radius.md} />
+              <View style={styles.info}>
+                <Skeleton width="70%" height={14} />
+                <Skeleton width="40%" height={12} />
+              </View>
+            </View>
+            <View style={styles.progressBlock}>
+              <Skeleton width="45%" height={12} />
+              <Skeleton height={6} radius={Radius.full} />
+            </View>
+          </View>
+        ))}
+      </View>
+    ) : (
+      <Pressable onPress={() => refetch()} style={styles.empty}>
+        <AppText variant="small" style={styles.emptyText}>
+          {isError
+            ? "Couldn't load quizzes. Tap to retry."
+            : "No quizzes available yet."}
+        </AppText>
+      </Pressable>
+    );
+
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <AppTopBar title="MCQ Practice" />
@@ -146,70 +306,33 @@ const McqPracticeScreen = () => {
         />
       )}
 
-      <FlatList
-        data={quizzes}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        contentContainerStyle={styles.list}
-        showsVerticalScrollIndicator={false}
-        ListHeaderComponent={
-          quizzes.length > 0 ? (
-            <View>
-              {isLocked && (
-                <PremiumBanner
-                  title={`Unlock ${className}`}
-                  description="Practise every chapter with full MCQ sets."
-                  style={styles.banner}
-                />
-              )}
-              <View style={styles.header}>
-                <AppText variant="subtitle" style={styles.headerTitle}>
-                  {className} MCQs
-                </AppText>
-                <AppText variant="small" style={styles.headerMeta}>
-                  {quizzes.length} {quizzes.length === 1 ? "MCQ" : "MCQs"}
-                  {totalQuestions > 0 ? ` • ${totalQuestions} questions` : ""}
-                </AppText>
-              </View>
-            </View>
-          ) : null
-        }
-        refreshing={pullToRefresh.refreshing}
-        onRefresh={pullToRefresh.onRefresh}
-        ListEmptyComponent={
-          isLoading ? (
-            <View style={styles.skeletons}>
-              <View style={styles.header}>
-                <Skeleton width="50%" height={20} />
-                <Skeleton width="35%" height={12} />
-              </View>
-              {Array.from({ length: 6 }, (_, i) => (
-                <View key={i} style={styles.card}>
-                  <View style={styles.cardHeader}>
-                    <Skeleton width={44} height={44} radius={Radius.md} />
-                    <View style={styles.info}>
-                      <Skeleton width="70%" height={14} />
-                      <Skeleton width="40%" height={12} />
-                    </View>
-                  </View>
-                  <View style={styles.progressBlock}>
-                    <Skeleton width="45%" height={12} />
-                    <Skeleton height={6} radius={Radius.full} />
-                  </View>
-                </View>
-              ))}
-            </View>
-          ) : (
-            <Pressable onPress={() => refetch()} style={styles.empty}>
-              <AppText variant="small" style={styles.emptyText}>
-                {isError
-                  ? "Couldn't load quizzes. Tap to retry."
-                  : "No quizzes available yet."}
-              </AppText>
-            </Pressable>
-          )
-        }
-      />
+      {GROUP_BY_CHAPTER ? (
+        <SectionList
+          sections={sections}
+          keyExtractor={(item) => item.id}
+          renderItem={renderSectionItem}
+          renderSectionHeader={renderSectionHeader}
+          stickySectionHeadersEnabled={false}
+          contentContainerStyle={styles.sectionList}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={listEmpty}
+          refreshing={pullToRefresh.refreshing}
+          onRefresh={pullToRefresh.onRefresh}
+        />
+      ) : (
+        <FlatList
+          data={quizzes}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={listEmpty}
+          refreshing={pullToRefresh.refreshing}
+          onRefresh={pullToRefresh.onRefresh}
+        />
+      )}
     </SafeAreaView>
   );
 };
@@ -227,6 +350,45 @@ const createStyles = (colors: Colors) =>
       paddingBottom: Spacing.section * 2,
       gap: Spacing.md,
     },
+    // No gap here: SectionList also renders empty footer cells, which would
+    // each pick up a gap. Spacing comes from the section styles instead.
+    sectionList: {
+      paddingHorizontal: Spacing.lg,
+      paddingBottom: Spacing.section * 2,
+    },
+    // Header + items read as one card: the header draws the top edge, each
+    // item the sides, and the last item the bottom edge
+    sectionHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: Spacing.md,
+      marginTop: Spacing.lg,
+      padding: Spacing.lg,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      borderTopLeftRadius: Radius.lg,
+      borderTopRightRadius: Radius.lg,
+      backgroundColor: colors.background,
+    },
+    sectionHeaderCollapsed: {
+      borderBottomLeftRadius: Radius.lg,
+      borderBottomRightRadius: Radius.lg,
+    },
+    sectionItem: {
+      paddingHorizontal: Spacing.md,
+      paddingTop: Spacing.md,
+      borderLeftWidth: StyleSheet.hairlineWidth,
+      borderRightWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      backgroundColor: colors.background,
+    },
+    sectionItemLast: {
+      paddingBottom: Spacing.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomLeftRadius: Radius.lg,
+      borderBottomRightRadius: Radius.lg,
+    },
+    chapterNumber: { color: colors.primary },
     card: {
       backgroundColor: colors.surface,
       borderRadius: Radius.lg,

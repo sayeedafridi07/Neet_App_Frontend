@@ -253,7 +253,7 @@ const Flashcard = ({ keyword, styles, colors }: FlashcardProps) => {
         ) : null}
         {hasBack && (
           <View style={styles.hint}>
-            <AppIcon name="RotateCw" size={14} color={colors.onPrimary} />
+            <AppIcon name="RotateCw" size={14} color={colors.textSecondary} />
             <AppText variant="caption" style={styles.hintText}>
               Tap to see the explanation
             </AppText>
@@ -319,19 +319,19 @@ const createStyles = (colors: Colors) =>
       borderRadius: Radius.lg,
       borderWidth: 1,
       borderColor: colors.primary,
-      backgroundColor: colors.primary,
+      backgroundColor: colors.background,
       backfaceVisibility: "hidden",
     },
-    back: { backgroundColor: colors.surface },
-    cardLabel: { color: colors.primary },
+    back: { backgroundColor: colors.primary },
+    cardLabel: { color: colors.onPrimary },
     keyword: {
-      color: colors.onPrimary,
+      color: colors.text,
       fontWeight: "600",
       textAlign: "center",
     },
     keywordImage: { width: "100%", flex: 1, maxHeight: "70%" },
     keywordImageSmall: { maxHeight: "45%" },
-    description: { color: colors.text, textAlign: "center" },
+    description: { color: colors.onPrimary, textAlign: "center" },
     hint: {
       position: "absolute",
       bottom: Spacing.lg,
@@ -339,7 +339,7 @@ const createStyles = (colors: Colors) =>
       alignItems: "center",
       gap: Spacing.xs,
     },
-    hintText: { color: colors.onPrimary, opacity: 0.8 },
+    hintText: { color: colors.textSecondary },
     pageRef: {
       position: "absolute",
       top: Spacing.lg,

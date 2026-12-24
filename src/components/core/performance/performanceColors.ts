@@ -1,6 +1,6 @@
-import { SUBJECT_META } from "@/data/subjects";
+import { getSubjectMeta } from "@/data/subjects";
 import type { useTheme } from "@/theme/use-theme";
-import type { PerformanceLevel, SubjectKey } from "@/types";
+import type { PerformanceLevel } from "@/types";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
 
@@ -19,11 +19,11 @@ export const levelColor = (level: PerformanceLevel, colors: Colors) => {
 };
 
 /** Brand colour for a subject slug, falling back to the app primary. */
-export const subjectColor = (slug: string | undefined, colors: Colors) =>
-  SUBJECT_META[slug as SubjectKey]?.color ?? colors.primary;
+export const subjectColor = (slug: string | undefined) =>
+  getSubjectMeta(slug).color;
 
 export const subjectIcon = (slug: string | undefined) =>
-  SUBJECT_META[slug as SubjectKey]?.icon ?? "BookOpen";
+  getSubjectMeta(slug).icon;
 
 /** Answer colours shared by the donut, legend and bar chart. */
 export const answerColors = (colors: Colors) => ({
