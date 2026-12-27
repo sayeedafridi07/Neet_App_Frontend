@@ -45,3 +45,6 @@ example
 
 # built APKs (npm run apk)
 /apks
+
+*.keystore
+*.jks
