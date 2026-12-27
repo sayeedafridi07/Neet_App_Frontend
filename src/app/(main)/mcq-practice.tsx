@@ -144,11 +144,6 @@ const McqPracticeScreen = () => {
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       >
         <View style={styles.cardHeader}>
-          <View style={styles.thumb}>
-            <AppText variant="smallBold" style={styles.thumbText}>
-              {String(index + 1).padStart(2, "0")}
-            </AppText>
-          </View>
           <View style={styles.info}>
             <AppText
               variant="bodyMedium"
@@ -260,38 +255,37 @@ const McqPracticeScreen = () => {
       </View>
     ) : null;
 
-  const listEmpty =
-    isLoading ? (
-      <View style={styles.skeletons}>
-        <View style={styles.header}>
-          <Skeleton width="50%" height={20} />
-          <Skeleton width="35%" height={12} />
-        </View>
-        {Array.from({ length: 6 }, (_, i) => (
-          <View key={i} style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Skeleton width={44} height={44} radius={Radius.md} />
-              <View style={styles.info}>
-                <Skeleton width="70%" height={14} />
-                <Skeleton width="40%" height={12} />
-              </View>
-            </View>
-            <View style={styles.progressBlock}>
-              <Skeleton width="45%" height={12} />
-              <Skeleton height={6} radius={Radius.full} />
+  const listEmpty = isLoading ? (
+    <View style={styles.skeletons}>
+      <View style={styles.header}>
+        <Skeleton width="50%" height={20} />
+        <Skeleton width="35%" height={12} />
+      </View>
+      {Array.from({ length: 6 }, (_, i) => (
+        <View key={i} style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Skeleton width={44} height={44} radius={Radius.md} />
+            <View style={styles.info}>
+              <Skeleton width="70%" height={14} />
+              <Skeleton width="40%" height={12} />
             </View>
           </View>
-        ))}
-      </View>
-    ) : (
-      <Pressable onPress={() => refetch()} style={styles.empty}>
-        <AppText variant="small" style={styles.emptyText}>
-          {isError
-            ? "Couldn't load quizzes. Tap to retry."
-            : "No quizzes available yet."}
-        </AppText>
-      </Pressable>
-    );
+          <View style={styles.progressBlock}>
+            <Skeleton width="45%" height={12} />
+            <Skeleton height={6} radius={Radius.full} />
+          </View>
+        </View>
+      ))}
+    </View>
+  ) : (
+    <Pressable onPress={() => refetch()} style={styles.empty}>
+      <AppText variant="small" style={styles.emptyText}>
+        {isError
+          ? "Couldn't load quizzes. Tap to retry."
+          : "No quizzes available yet."}
+      </AppText>
+    </Pressable>
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>

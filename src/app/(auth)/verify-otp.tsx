@@ -226,6 +226,8 @@ const VerifyOtpScreen = () => {
                 onTextChange={handleOnChange}
                 textInputProps={{
                   caretHidden: true,
+                  autoComplete: "sms-otp",
+                  textContentType: "oneTimeCode",
                 }}
                 textProps={{
                   allowFontScaling: false,
