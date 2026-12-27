@@ -1,4 +1,5 @@
 import type {
+  ActiveSubscription,
   ApiResponse,
   CreateOrderData,
   MySubscriptionData,
@@ -40,7 +41,7 @@ export const createSubscriptionOrder = async (
 /** Backend verifies the HMAC signature and activates the subscription. */
 export const verifySubscriptionPayment = async (
   body: VerifyPaymentBody,
-): Promise<ApiResponse<MySubscriptionData>> => {
+): Promise<ApiResponse<ActiveSubscription>> => {
   const { data } = await apiConnector({
     method: "POST",
     url: VERIFY_PAYMENT_API,

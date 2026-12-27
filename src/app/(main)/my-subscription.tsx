@@ -1,6 +1,7 @@
 import { getMySubscription } from "@/api/subscription.api";
 import { SkeletonCard } from "@/components/core/performance/Skeleton";
 import { EmptyState } from "@/components/core/performance/StateViews";
+import PremiumBanner from "@/components/core/premium/PremiumBanner";
 import { AppButton } from "@/components/ui/AppButton";
 import AppIcon from "@/components/ui/AppIcon";
 import { AppText } from "@/components/ui/AppText";
@@ -8,29 +9,20 @@ import AppTopBar from "@/components/ui/AppTopBar";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
-import type { ActiveSubscription } from "@/types";
 import { formatDate } from "@/utils/format";
 import { useQuery } from "@tanstack/react-query";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import Animated, { ZoomIn } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Colors = ReturnType<typeof useTheme>["colors"];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const MEDAL_SIZE = 88;
+const GOLD = ["#FFD66B", "#F59E0B"] as const;
 
 export const MY_SUBSCRIPTION_KEY = ["my-subscription"];
-
-/** Days left and how much of the period is used (0–1). */
-const getProgress = ({ startsAt, expiresAt }: ActiveSubscription) => {
-  const start = new Date(startsAt).getTime();
-  const end = new Date(expiresAt).getTime();
-  const now = Date.now();
-  const daysLeft = Math.max(0, Math.ceil((end - now) / DAY_MS));
-  const used =
-    end > start ? Math.min(1, Math.max(0, (now - start) / (end - start))) : 1;
-  return { daysLeft, used };
-};
 
 /** The student's current subscription: plan, status and validity. */
 const MySubscriptionScreen = () => {
@@ -40,7 +32,7 @@ const MySubscriptionScreen = () => {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: MY_SUBSCRIPTION_KEY,
     queryFn: getMySubscription,
-    select: (response) => response.data?.subscription ?? null,
+    select: (response) => response.data ?? null,
   });
   const pullToRefresh = usePullToRefresh(refetch);
 
@@ -61,77 +53,133 @@ const MySubscriptionScreen = () => {
       );
     }
 
-    if (!data) {
+    const current = data?.current;
+    if (!current) {
       return (
-        <EmptyState
-          icon="Crown"
+        <PremiumBanner
           title="No active subscription"
-          message="Upgrade to unlock audio lectures, unlimited MCQ practice and chapter keyterms."
-          actionLabel="View plans"
-          onAction={openPlans}
+          description="Upgrade to unlock audio lectures, unlimited MCQ practice and chapter keyterms."
+          ctaLabel="View plans"
         />
       );
     }
 
-    const isActive = data.status === "active";
-    const { daysLeft, used } = getProgress(data);
+    const isActive =
+      current.status === "ACTIVE" && new Date(current.expiresAt) > new Date();
     const statusColor = isActive ? colors.success : colors.error;
+    const features = current.planSnapshot.features ?? [];
+    const upcoming = data?.upcoming ?? [];
 
     return (
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <View style={styles.crown}>
-            <AppIcon name="Crown" size={24} color={colors.primary} />
-          </View>
-          <View style={styles.flex}>
-            <AppText variant="cardTitle" style={styles.text} numberOfLines={2}>
-              {data.planName}
+      <View style={styles.sections}>
+        <View style={styles.card}>
+          {/* Crown medal sitting on the card's top edge */}
+          <Animated.View entering={ZoomIn.springify()} style={styles.medalRing}>
+            <LinearGradient
+              colors={isActive ? GOLD : [colors.textMuted, colors.textMuted]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.medal}
+            >
+              <AppIcon
+                name="Crown"
+                size={38}
+                color={colors.onCard}
+                fill={colors.onCard}
+              />
+            </LinearGradient>
+          </Animated.View>
+
+          <View style={styles.hero}>
+            <AppText variant="smallBold" style={styles.eyebrow}>
+              PREMIUM ACCESS
             </AppText>
-            <View style={styles.statusRow}>
+            <AppText variant="subtitle" style={[styles.text, styles.center]}>
+              {current.planSnapshot.name}
+            </AppText>
+            <AppText variant="small" style={[styles.muted, styles.center]}>
+              {isActive
+                ? "All premium features are unlocked."
+                : "Renew to unlock premium features again."}
+            </AppText>
+            <View
+              style={[styles.badge, { backgroundColor: `${statusColor}1F` }]}
+            >
               <View style={[styles.dot, { backgroundColor: statusColor }]} />
-              <AppText variant="smallBold" style={{ color: statusColor }}>
-                {data.status[0].toUpperCase() + data.status.slice(1)}
+              <AppText
+                variant="caption"
+                style={[styles.badgeText, { color: statusColor }]}
+              >
+                {isActive ? "Active" : "Expired"}
               </AppText>
             </View>
           </View>
+
+          <View style={styles.dates}>
+            <View style={styles.flex}>
+              <AppText variant="caption" style={styles.muted}>
+                Started on
+              </AppText>
+              <AppText variant="smallBold" style={styles.text}>
+                {formatDate(current.startsAt)}
+              </AppText>
+            </View>
+            <View style={styles.flex}>
+              <AppText variant="caption" style={styles.muted}>
+                {isActive ? "Valid till" : "Ended on"}
+              </AppText>
+              <AppText variant="smallBold" style={styles.text}>
+                {formatDate(current.expiresAt)}
+              </AppText>
+            </View>
+          </View>
+
+          {!isActive && (
+            <AppButton onPress={openPlans} style={styles.cta}>
+              Renew subscription
+            </AppButton>
+          )}
         </View>
 
-        {isActive && (
-          <View style={styles.progressSection}>
-            <AppText variant="bodyMedium" style={styles.text}>
-              {daysLeft === 0
-                ? "Expires today"
-                : `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`}
+        {features.length > 0 && (
+          <View style={styles.section}>
+            <AppText variant="cardTitle" style={styles.text}>
+              What&apos;s included
             </AppText>
-            <View style={styles.track}>
-              <View style={[styles.fill, { width: `${(1 - used) * 100}%` }]} />
-            </View>
+            {features.map((feature) => (
+              <View key={feature} style={styles.feature}>
+                <View style={styles.check}>
+                  <AppIcon
+                    name="Check"
+                    size={14}
+                    color={colors.primary}
+                    strokeWidth={3}
+                  />
+                </View>
+                <AppText variant="small" style={[styles.flex, styles.text]}>
+                  {feature}
+                </AppText>
+              </View>
+            ))}
           </View>
         )}
 
-        <View style={styles.divider} />
-
-        <View style={styles.row}>
-          <AppText variant="small" style={styles.muted}>
-            Started on
-          </AppText>
-          <AppText variant="smallBold" style={styles.text}>
-            {formatDate(data.startsAt)}
-          </AppText>
-        </View>
-        <View style={styles.row}>
-          <AppText variant="small" style={styles.muted}>
-            {isActive ? "Valid till" : "Ended on"}
-          </AppText>
-          <AppText variant="smallBold" style={styles.text}>
-            {formatDate(data.expiresAt)}
-          </AppText>
-        </View>
-
-        {!isActive && (
-          <AppButton size="large" onPress={openPlans} style={styles.cta}>
-            Renew subscription
-          </AppButton>
+        {upcoming.length > 0 && (
+          <View style={styles.section}>
+            <AppText variant="cardTitle" style={styles.text}>
+              Up next
+            </AppText>
+            {upcoming.map((item) => (
+              <View key={item.id}>
+                <AppText variant="smallBold" style={styles.text}>
+                  {item.planSnapshot.name}
+                </AppText>
+                <AppText variant="caption" style={styles.muted}>
+                  {formatDate(item.startsAt)} – {formatDate(item.expiresAt)}
+                </AppText>
+              </View>
+            ))}
+          </View>
         )}
       </View>
     );
@@ -162,53 +210,66 @@ const createStyles = (colors: Colors) =>
     flex: { flex: 1 },
     text: { color: colors.text },
     muted: { color: colors.textSecondary },
+    sections: { gap: Spacing.xxl },
     card: {
+      // Room for the half of the medal above the card
+      marginTop: MEDAL_SIZE / 2,
       padding: Spacing.lg,
-      borderRadius: Radius.xl,
-      backgroundColor: colors.surface,
+      borderRadius: Radius.lg,
       borderWidth: 1,
+      borderBottomWidth: 4,
       borderColor: colors.border,
-      gap: Spacing.md,
+      gap: Spacing.lg,
     },
-    cardHeader: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
-    crown: {
-      width: 48,
-      height: 48,
+    // Page-coloured ring, so the card border looks cut around the medal
+    medalRing: {
+      alignSelf: "center",
+      width: MEDAL_SIZE,
+      height: MEDAL_SIZE,
+      marginTop: -(MEDAL_SIZE / 2 + Spacing.lg),
+      padding: 6,
       borderRadius: Radius.full,
-      backgroundColor: colors.primary + "1A",
+      backgroundColor: colors.background,
+    },
+    medal: {
+      flex: 1,
+      borderRadius: Radius.full,
       alignItems: "center",
       justifyContent: "center",
     },
-    statusRow: {
+    hero: { alignItems: "center", gap: Spacing.xs },
+    center: { textAlign: "center" },
+    eyebrow: { color: colors.primary, letterSpacing: 0.5 },
+    // Same look as PerformanceBadge
+    badge: {
+      marginTop: Spacing.sm,
       flexDirection: "row",
       alignItems: "center",
       gap: Spacing.xs,
-      marginTop: Spacing.xxs,
-    },
-    dot: { width: 8, height: 8, borderRadius: Radius.full },
-    progressSection: { gap: Spacing.sm, marginTop: Spacing.sm },
-    track: {
-      height: 8,
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: Spacing.xxs,
       borderRadius: Radius.full,
-      backgroundColor: colors.border,
-      overflow: "hidden",
     },
-    fill: {
-      height: "100%",
-      borderRadius: Radius.full,
-      backgroundColor: colors.primary,
-    },
-    divider: {
-      height: StyleSheet.hairlineWidth,
-      backgroundColor: colors.border,
-      marginVertical: Spacing.xs,
-    },
-    row: {
+    badgeText: { fontWeight: "600" },
+    dot: { width: 6, height: 6, borderRadius: Radius.full },
+    dates: {
       flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      gap: Spacing.md,
+      padding: Spacing.md,
+      borderRadius: Radius.md,
+      backgroundColor: colors.surface,
     },
-    cta: { marginTop: Spacing.sm },
+    cta: { borderRadius: Radius.full },
+    section: { gap: Spacing.md },
+    feature: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
+    check: {
+      width: 24,
+      height: 24,
+      borderRadius: Radius.full,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.primary + "1A",
+    },
   });
 
 export default MySubscriptionScreen;

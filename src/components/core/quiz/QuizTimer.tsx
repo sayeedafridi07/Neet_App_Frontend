@@ -55,7 +55,11 @@ const QuizTimer = ({ deadline, onExpire }: QuizTimerProps) => {
       style={[styles.container, { borderColor: tint }]}
     >
       <AppIcon name="Timer" size={16} color={tint} />
-      <AppText variant="smallBold" style={{ color: tint, fontVariant: ["tabular-nums"] }}>
+      <AppText
+        variant="smallBold"
+        numberOfLines={1}
+        style={{ color: tint, fontVariant: ["tabular-nums"] }}
+      >
         {format(seconds)}
       </AppText>
     </View>

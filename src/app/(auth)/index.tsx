@@ -2,9 +2,9 @@ import { sendOtp } from "@/api/auth.api";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppInput } from "@/components/ui/AppInput";
 import { AppText } from "@/components/ui/AppText";
+import { currentApp } from "@/config/currentApp";
 import { APP_VERSION } from "@/constants";
 import { LOGIN_ILLUSTRATION, WIDE_LOGOS } from "@/constants/logos";
-import { currentApp } from "@/config/currentApp";
 import { mobileSchema } from "@/schema/auth.schema";
 import { Radius, Spacing } from "@/theme";
 import { useTheme } from "@/theme/use-theme";
@@ -180,7 +180,7 @@ const SendOtpScreen = () => {
             <AppInput
               containerStyle={styles.phoneInput}
               value={phone}
-              placeholder="9876543210"
+              placeholder="10-digit mobile number"
               onChangeText={handleOnChange}
               maxLength={10}
               error={error}

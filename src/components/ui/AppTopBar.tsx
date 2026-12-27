@@ -67,8 +67,10 @@ const AppTopBar = ({
       },
 
       actionContainer: {
-        // Same width as the left side so the title stays truly centered
-        width: 40,
+        // Matches the left side so the title stays centered, but grows to fit
+        // wider actions (quiz timer, text links) instead of cropping them
+        minWidth: 40,
+        flexShrink: 0,
         alignItems: "flex-end",
         justifyContent: "center",
       },

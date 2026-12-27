@@ -26,15 +26,24 @@ export interface SubscriptionPlansData {
 
 export interface ActiveSubscription {
   id: string;
-  planId: string;
-  planName: string;
-  status: "active" | "expired" | "cancelled";
+  status: "PENDING" | "ACTIVE" | "EXPIRED" | "CANCELLED";
   startsAt: string;
   expiresAt: string;
+  createdAt: string;
+  /** The plan as it was when purchased */
+  planSnapshot: Pick<SubscriptionPlan, "id" | "name"> & {
+    features?: string[] | null;
+  };
 }
 
+/** GET /subscriptions/me */
 export interface MySubscriptionData {
-  subscription: ActiveSubscription | null;
+  isSubscribed: boolean;
+  current: ActiveSubscription | null;
+  /** Purchased but not started yet */
+  upcoming: ActiveSubscription[];
+  /** When all purchased access ends, including upcoming */
+  accessExpiresAt: string | null;
 }
 
 /** Returned by the backend after it creates a Razorpay order. */
