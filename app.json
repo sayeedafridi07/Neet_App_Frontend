@@ -11,7 +11,7 @@
       "icon": "./src/assets/branding/neet-en/icon.png",
       "bundleIdentifier": "in.gemineet.en",
       "googleServicesFile": "./GoogleService-Info.plist",
-      "buildNumber": "2"
+      "buildNumber": "3"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +22,7 @@
       "package": "in.gemineet.en",
       "softwareKeyboardLayoutMode": "pan",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 2
+      "versionCode": 3
     },
     "web": {
       "output": "static",
